@@ -49,7 +49,7 @@ relation GatewayProvidesRpc {
       module audit
       import zeta
       import alpha
-      component AuditStore { grants Append<AuditEvent> owns AuditEvent fn appendEvent effects complete { Append<AuditEvent> evidence ts('src/audit/store.ts:8-14') } }
+      component AuditStore { grants Append<AuditEvent> owns AuditEvent fn appendEvent effects complete { Append<AuditEvent> evidence ts('src/audit/store.ts#appendEvent') } }
       resource AuditEvent : AppendOnly
     `);
 
@@ -72,10 +72,28 @@ component AuditStore {
   fn appendEvent
     effects complete {
       Append<AuditEvent>
-        evidence ts("src/audit/store.ts:8-14")
+        evidence ts("src/audit/store.ts#appendEvent")
     }
 }
 `);
+  });
+
+  test("formats forbidden path rules canonically", () => {
+    const result = formatShapeSource(`
+      module deps
+      component Gateway {}
+      resource SecretStore
+      rule no_gateway_to_secrets { forbid path Gateway->SecretStore over calls or provides }
+    `);
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) {
+      return;
+    }
+
+    expect(result.formatted).toContain(
+      "rule no_gateway_to_secrets {\n  forbid path Gateway -> SecretStore over calls or provides\n}"
+    );
   });
 
   test("formats memory guard syntax canonically", () => {
@@ -163,7 +181,7 @@ reevaluation DecisionShapeRechecked {
       resource AuditEvent
       resource AuditStoreAppendEventAstAnchor { fingerprint ast.semantic_subtree_v1('sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa') }
       component AuditStore { fn appendEvent effects unknown }
-      effect candidate AppendEventCandidate { confidence low source ts('src/audit/store.ts:8-14') effect Append<AuditEvent> fn AuditStore.appendEvent pin AuditStoreAppendEventAstAnchor fingerprint ast.semantic_subtree_v1('sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa') }
+      effect candidate AppendEventCandidate { confidence low source ts('src/audit/store.ts#AuditStore.appendEvent') effect Append<AuditEvent> fn AuditStore.appendEvent pin AuditStoreAppendEventAstAnchor fingerprint ast.semantic_subtree_v1('sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa') }
     `);
 
     expect(result.ok).toBe(true);

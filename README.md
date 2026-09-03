@@ -22,24 +22,29 @@ The checker does not prove the application implementation is correct. It checks 
 Install the released `shp` typechecker binary. Pin the version in scripts and CI so checks are reproducible.
 
 ```bash
-curl --proto '=https' --tlsv1.2 -LsSf https://github.com/timbrinded/shapelang/releases/download/v0.4.1/install.sh | sh
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/timbrinded/shapelang/releases/download/v0.8.0/install.sh | sh
 ```
 
 On Windows:
 
 ```powershell
-irm https://github.com/timbrinded/shapelang/releases/download/v0.4.1/install.ps1 | iex
+irm https://github.com/timbrinded/shapelang/releases/download/v0.8.0/install.ps1 | iex
 ```
 
 Run the checker from a repo that contains Shape files:
 
 ```bash
 shp check
+shp check --allow-unknown-effects draft.shape
 shp fmt --check
 shp coverage --changed-files changed.txt
 shp memory
 shp obligations
+shp inspect --json > shape-model.json
+shp lsp
 ```
+
+`--allow-unknown-effects` is a local authoring aid: it reports `effects unknown` as a warning while every other diagnostic remains blocking. Resolve those warnings and run strict `shp check` before review or CI.
 
 For local developer installs, update the released binary explicitly:
 
@@ -62,7 +67,7 @@ In GitHub Actions, install the same pinned release with the setup action:
 ```yaml
 steps:
   - uses: actions/checkout@v4
-  - uses: timbrinded/shapelang@v0.4.1
+  - uses: timbrinded/shapelang@v0.8.0
   - run: shp check
 ```
 
@@ -70,7 +75,7 @@ Manual archive downloads are available on the GitHub release if you do not want 
 
 ### Use with Claude Code
 
-Shape's authoring and review skills ship as a Claude Code plugin. Add the marketplace and install the plugin:
+Shape's authoring, review, and visualization skills ship as a Claude Code plugin. Add the marketplace and install the plugin:
 
 ```text
 /plugin marketplace add timbrinded/shapelang
@@ -78,7 +83,7 @@ Shape's authoring and review skills ship as a Claude Code plugin. Add the market
 /reload-plugins
 ```
 
-This adds the `shapelang:shape-lang`, `shapelang:shape-contract-preflight`, `shapelang:shape-contract-guard`, `shapelang:shape-index`, and `shapelang:shape-review` skills. The skills drive the `shp` CLI, so install the binary above and keep it on your `PATH`.
+This adds the `shapelang:shape-lang`, `shapelang:shape-contract-preflight`, `shapelang:shape-contract-guard`, `shapelang:shape-index`, `shapelang:shape-review`, and `shapelang:unix-system-visualiser` skills. The skills drive the `shp` CLI, so install the binary above and keep it on your `PATH`.
 
 ## What It Catches
 
@@ -126,14 +131,14 @@ component AuditStore {
     source ts("src/audit/store.ts#appendEvent")
     effects complete {
       Append<AuditEvent>
-        evidence ts("src/audit/store.ts:8-14")
+        evidence ts("src/audit/store.ts#appendEvent")
     }
 
   fn listEvents
     source ts("src/audit/store.ts#listEvents")
     effects complete {
       Read<AuditEvent>
-        evidence ts("src/audit/store.ts:18-25")
+        evidence ts("src/audit/store.ts#listEvents")
     }
 }
 ```
@@ -149,7 +154,7 @@ component AuditStore {
     source ts("src/audit/purge.ts#purgeOldEvents")
     effects complete {
       HardDelete<AuditEvent>
-        evidence ts("src/audit/purge.ts:12-16")
+        evidence ts("src/audit/purge.ts#purgeOldEvents")
     }
 }
 ```
@@ -167,6 +172,14 @@ The checker pipeline is:
 
 The optional analyzer is advisory only: it can flag suspicious omissions, but `.shape` remains the source of truth.
 
+`shp inspect --json` uses the same recursive discovery, parser, canonical lowering,
+and module-reference resolution as the other Shape commands. Its JSON includes
+documents, qualified declaration IDs, functions and effects, relations,
+implementations, bindings, rules, memories, and aggregate counts. The export has
+an explicit authored or generated-AST origin, an explicit schema version, and no
+clock-derived timestamp, so identical inputs produce identical output. It is a data export, not a conformance result; run
+`shp check` before consuming it as an accepted architecture model.
+
 ## Commands
 
 ```bash
@@ -177,9 +190,13 @@ shp fmt --check
 shp explain AuditEvent
 shp graph show Gateway --kind calls
 shp graph stats --kind calls
+shp inspect --json > shape-model.json
 shp memory
 shp obligations
+shp lsp
 shp author --changed-files changed.txt --component AuditStore
+shp author --changed-files changed.txt --component AuditStore --diff pr.diff --prompt --shape-files shape/audit.shape --snippet-files src/audit/purge.ts
+shp author --changed-files changed.txt --diff pr.diff --critic-prompt proposed.shape --shape-files shape/audit.shape --snippet-files src/audit/purge.ts
 shp analyze --shape-files fixtures/pass/append_only_append/audit.shape src/audit/purge.ts
 shp ast source --language rust --module generated.audit src/audit/store.rs
 shp ast json --module generated.audit --raw-out ast.raw.shape ast.json
@@ -198,13 +215,32 @@ Useful commands:
 - `shp graph all [--kind KIND]`: print the whole hypergraph grouped by kind.
 - `shp graph show SYMBOL [--kind KIND]`: print the hyperedges incident to a component or resource.
 - `shp graph stats [--kind KIND]`: print aggregate vertex, hyperedge, and incidence counts.
+- `shp inspect --json [files...]`: export the effective model as deterministic, versioned JSON for local tools and visualizers.
 - `shp memory`: list rationale and memory entries that protect design context.
 - `shp obligations`: list open design-memory obligations such as missing rationale or reevaluation.
+- `shp lsp`: serve Shape diagnostics, hover, definitions, completions, and formatting over the Language Server Protocol on stdio.
 - `shp author --changed-files changed.txt --component AuditStore [--module module.name]`: generate a conservative global-model draft from changed files.
+- `shp author ... --diff pr.diff --prompt --shape-files shape/audit.shape [--snippet-files src/audit/purge.ts] [--project-prelude prelude.shape] [--instructions TEXT]`: emit a provider-neutral prompt bundle containing explicit review context and the conservative draft. Shape does not invoke a model provider.
+- `shp author ... --diff pr.diff --critic-prompt proposed.shape --shape-files shape/audit.shape [--snippet-files src/audit/purge.ts] [--project-prelude prelude.shape] [--instructions TEXT]`: write a provider-neutral critic prompt to stdout and deterministic advisory warnings to stderr. Warnings remain exit `0`; malformed input exits `2`.
 - `shp analyze --shape-files fixtures/pass/append_only_append/audit.shape src/file.ts`: compare obvious source hints against declared effects.
 - `shp ast source [--language LANG] [--module NAME] src/file.rs`: parse source with Tree-sitter and print a conservative Shape draft with compact AST anchors and semantic fingerprints.
 - `shp ast json [--module NAME] [--include-ast-layer] ast.json`: read normalized AST JSON from another parser, with raw AST resources opt-in.
 - `shp update`: update a local released binary from GitHub Releases.
+
+### Editor Integration
+
+`shp lsp` runs the language server over standard input and output. Configure an
+LSP-capable editor to launch `shp` with `["lsp"]` as its arguments. The server
+publishes checker diagnostics, hover text, go-to-definition locations,
+completions, and canonical document formatting.
+
+The server loads `shape/**/*.shape` from each initial workspace folder and
+overlays unsaved open documents before checking the model. This keeps imported
+modules available to semantic diagnostics instead of checking each file in
+isolation. Editors that support format-on-save should invoke
+`textDocument/formatting`; the server does not rewrite files on its own.
+
+The authoring prompt and critic modes require a non-empty unified diff and an explicit comma-separated `--shape-files` list. Relevant source snippets and a project prelude are opt-in context files; their paths stay labeled in the prompt. The generated draft remains file-scoped with `effects unknown` wherever semantics are uncertain; it never derives numbered source references or invents resources and destructive effects. Critic mode inspects added diff lines for destructive operations and source-backed guarded functions for missing reevaluation, but it reports file paths and code evidence without authoring line-number references. It does not invoke a provider, subprocess, network service, or checker pass. Its warnings are advisory; review and fold the proposed update into the owning global model, refine references to stable `#symbol` anchors when supported, then run `shp fmt --check` and strict `shp check --changed-files changed.txt` as the final gate.
 
 ## Project Layout
 
@@ -282,21 +318,29 @@ CI is wired in `.github/workflows/shape.yml` for generated AST freshness, format
 
 ## Release
 
-Releases are built from version tags:
+Release preparation synchronizes the CLI and both plugin manifest versions,
+updates pinned public docs, audits all six shipped skills, and passes the full
+repository suite. Run the `Release Candidate: Skills` workflow on the exact
+`master` commit first. Its static skill conformance and focused behavioral
+canaries are blocking, and its final
+`skills-release-approval` environment requires a manual reviewer.
 
-```bash
-git tag v0.4.1
-git push origin v0.4.1
-```
+Only after that exact commit has a successful, manually approved candidate run
+may a maintainer create `v0.8.0`. The release workflow rejects tags that are not
+current `master`, lack that approval, or disagree with package/plugin metadata.
+It validates and builds the release, publishes archives and checksums, then
+installs the published binary through the setup action on Linux and Windows.
+The plugin tag `shapelang--v0.8.0` must point at the same commit.
 
-The release workflow validates the repo, cross-compiles `shp` for the native parser target matrix, publishes tarballs as GitHub release assets, and includes SHA-256 checksums. The current matrix is Linux x64, Linux ARM64, macOS ARM64, and Windows x64.
+See [RELEASING.md](RELEASING.md) for the complete preparation, manual gate,
+tagging, and post-release verification checklist.
 
 Other GitHub Actions workflows can install `shp` with the setup action shown in Quick Start. Use `with.version` to install a different release than the action ref:
 
 ```yaml
 - uses: timbrinded/shapelang@master
   with:
-    version: v0.4.1
+    version: v0.8.0
 ```
 
 ## License

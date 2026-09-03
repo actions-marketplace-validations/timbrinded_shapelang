@@ -6,63 +6,79 @@ trait GeneratedAstAnchor {
 trait GeneratedCandidate {
 }
 
-resource ShapeWorkflowTestModulePassReviewAstAnchor : GeneratedAstAnchor {
-  storage ast.anchor("packages/shp-cli/src/shape-workflow.test.ts:148-154")
-  fingerprint ast.semantic_subtree_v1("sha256:047ea45755be6c9786144e3f92c0f929dfb5f81017c973838e97a6d0db3a4d05")
+resource ShapeWorkflowTestModuleGuardFindingAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor("packages/shp-cli/src/shape-workflow.test.ts#guardFinding")
+  fingerprint ast.semantic_subtree_v1("sha256:17e7d2e8cbf9a61a11c09a3cf20a57c319a2a27f4fdcfad68dc7138ac50f8b09")
 }
 
-resource ShapeWorkflowTestModuleRunClaudeReviewExtractorAstAnchor : GeneratedAstAnchor {
-  storage ast.anchor("packages/shp-cli/src/shape-workflow.test.ts:222-259")
-  fingerprint ast.semantic_subtree_v1("sha256:bb4bcf757b2da02c0bdbab3ecab8ad19d51d9e9170966bc4d4b93e15d42c5a48")
-}
-
-resource ShapeWorkflowTestModuleRunClaudeReviewGateAstAnchor : GeneratedAstAnchor {
-  storage ast.anchor("packages/shp-cli/src/shape-workflow.test.ts:156-200")
-  fingerprint ast.semantic_subtree_v1("sha256:3d1e185361d1b82aeb313ff5ed105075c15003266282482e62981d53481e83fd")
+resource ShapeWorkflowTestModuleReviewFindingAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor("packages/shp-cli/src/shape-workflow.test.ts#reviewFinding")
+  fingerprint ast.semantic_subtree_v1("sha256:3f58110cabe58ab99ebd3d731a5abaa6c81fbadbdf96e756f9203642586b6e1f")
 }
 
 resource ShapeWorkflowTestModuleRunNodeModuleProbeAstAnchor : GeneratedAstAnchor {
-  storage ast.anchor("packages/shp-cli/src/shape-workflow.test.ts:202-220")
+  storage ast.anchor("packages/shp-cli/src/shape-workflow.test.ts#runNodeModuleProbe")
   fingerprint ast.semantic_subtree_v1("sha256:75745c66740ccf4636f864ea2e9d312379117a9584dded509c2f55b19075fa43")
 }
 
+resource ShapeWorkflowTestModuleRunPrecheckAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor("packages/shp-cli/src/shape-workflow.test.ts#runPrecheck")
+  fingerprint ast.semantic_subtree_v1("sha256:515e8a8498d129b721f69a07d399d9b576502813212144e04ae314efa9c897d6")
+}
+
+resource ShapeWorkflowTestModuleRunSkillGateAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor("packages/shp-cli/src/shape-workflow.test.ts#runSkillGate")
+  fingerprint ast.semantic_subtree_v1("sha256:ac32b962862c8691ba8e254698f1cdd04a55f6a1cd730540ff1639e191b12561")
+}
+
+resource ShapeWorkflowTestModuleRunSkillGateWithExecutionLogAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor("packages/shp-cli/src/shape-workflow.test.ts#runSkillGateWithExecutionLog")
+  fingerprint ast.semantic_subtree_v1("sha256:5951985a63345cb3293447af58a1e4cbe6d8f7f18160241293c29419d3632e18")
+}
+
+resource ShapeWorkflowTestModuleSkillsReleaseResultAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor("packages/shp-cli/src/shape-workflow.test.ts#skillsReleaseResult")
+  fingerprint ast.semantic_subtree_v1("sha256:e5a649e01ded00ea7c29d82a71a7ffa9ef39b06a751500b1feb6bc4ee48b9040")
+}
+
 component ShapeWorkflowTestModule : GeneratedCandidate {
-  fn passReview
-    source ts("packages/shp-cli/src/shape-workflow.test.ts:148-154")
+  fn guardFinding
+    source ts("packages/shp-cli/src/shape-workflow.test.ts#guardFinding")
     effects unknown
-  fn runClaudeReviewExtractor
-    source ts("packages/shp-cli/src/shape-workflow.test.ts:222-259")
-    effects unknown
-  fn runClaudeReviewGate
-    source ts("packages/shp-cli/src/shape-workflow.test.ts:156-200")
+  fn reviewFinding
+    source ts("packages/shp-cli/src/shape-workflow.test.ts#reviewFinding")
     effects unknown
   fn runNodeModuleProbe
-    source ts("packages/shp-cli/src/shape-workflow.test.ts:202-220")
+    source ts("packages/shp-cli/src/shape-workflow.test.ts#runNodeModuleProbe")
+    effects unknown
+  fn runPrecheck
+    source ts("packages/shp-cli/src/shape-workflow.test.ts#runPrecheck")
+    effects unknown
+  fn runSkillGate
+    source ts("packages/shp-cli/src/shape-workflow.test.ts#runSkillGate")
+    effects unknown
+  fn runSkillGateWithExecutionLog
+    source ts("packages/shp-cli/src/shape-workflow.test.ts#runSkillGateWithExecutionLog")
+    effects unknown
+  fn skillsReleaseResult
+    source ts("packages/shp-cli/src/shape-workflow.test.ts#skillsReleaseResult")
     effects unknown
 }
 
-relation ShapeWorkflowTestModulePassReviewGeneratedFromShapeWorkflowTestModulePassReviewAstAnchor {
+relation ShapeWorkflowTestModuleGuardFindingGeneratedFromShapeWorkflowTestModuleGuardFindingAstAnchor {
   kind generated_from
-  connects ShapeWorkflowTestModule -> ShapeWorkflowTestModulePassReviewAstAnchor
-  roles { ShapeWorkflowTestModule as generated, ShapeWorkflowTestModulePassReviewAstAnchor as syntax }
-  expects ShapeWorkflowTestModulePassReviewAstAnchor fingerprint ast.semantic_subtree_v1("sha256:047ea45755be6c9786144e3f92c0f929dfb5f81017c973838e97a6d0db3a4d05")
-  summary "fn ShapeWorkflowTestModule.passReview generated from typescript function_declaration at packages/shp-cli/src/shape-workflow.test.ts:148-154."
+  connects ShapeWorkflowTestModule -> ShapeWorkflowTestModuleGuardFindingAstAnchor
+  roles { ShapeWorkflowTestModule as generated, ShapeWorkflowTestModuleGuardFindingAstAnchor as syntax }
+  expects ShapeWorkflowTestModuleGuardFindingAstAnchor fingerprint ast.semantic_subtree_v1("sha256:17e7d2e8cbf9a61a11c09a3cf20a57c319a2a27f4fdcfad68dc7138ac50f8b09")
+  summary "fn ShapeWorkflowTestModule.guardFinding generated from typescript function_declaration at packages/shp-cli/src/shape-workflow.test.ts#guardFinding."
 }
 
-relation ShapeWorkflowTestModuleRunClaudeReviewExtractorGeneratedFromShapeWorkflowTestModuleRunClaudeReviewExtractorAstAnchor {
+relation ShapeWorkflowTestModuleReviewFindingGeneratedFromShapeWorkflowTestModuleReviewFindingAstAnchor {
   kind generated_from
-  connects ShapeWorkflowTestModule -> ShapeWorkflowTestModuleRunClaudeReviewExtractorAstAnchor
-  roles { ShapeWorkflowTestModule as generated, ShapeWorkflowTestModuleRunClaudeReviewExtractorAstAnchor as syntax }
-  expects ShapeWorkflowTestModuleRunClaudeReviewExtractorAstAnchor fingerprint ast.semantic_subtree_v1("sha256:bb4bcf757b2da02c0bdbab3ecab8ad19d51d9e9170966bc4d4b93e15d42c5a48")
-  summary "fn ShapeWorkflowTestModule.runClaudeReviewExtractor generated from typescript function_declaration at packages/shp-cli/src/shape-workflow.test.ts:222-259."
-}
-
-relation ShapeWorkflowTestModuleRunClaudeReviewGateGeneratedFromShapeWorkflowTestModuleRunClaudeReviewGateAstAnchor {
-  kind generated_from
-  connects ShapeWorkflowTestModule -> ShapeWorkflowTestModuleRunClaudeReviewGateAstAnchor
-  roles { ShapeWorkflowTestModule as generated, ShapeWorkflowTestModuleRunClaudeReviewGateAstAnchor as syntax }
-  expects ShapeWorkflowTestModuleRunClaudeReviewGateAstAnchor fingerprint ast.semantic_subtree_v1("sha256:3d1e185361d1b82aeb313ff5ed105075c15003266282482e62981d53481e83fd")
-  summary "fn ShapeWorkflowTestModule.runClaudeReviewGate generated from typescript function_declaration at packages/shp-cli/src/shape-workflow.test.ts:156-200."
+  connects ShapeWorkflowTestModule -> ShapeWorkflowTestModuleReviewFindingAstAnchor
+  roles { ShapeWorkflowTestModule as generated, ShapeWorkflowTestModuleReviewFindingAstAnchor as syntax }
+  expects ShapeWorkflowTestModuleReviewFindingAstAnchor fingerprint ast.semantic_subtree_v1("sha256:3f58110cabe58ab99ebd3d731a5abaa6c81fbadbdf96e756f9203642586b6e1f")
+  summary "fn ShapeWorkflowTestModule.reviewFinding generated from typescript function_declaration at packages/shp-cli/src/shape-workflow.test.ts#reviewFinding."
 }
 
 relation ShapeWorkflowTestModuleRunNodeModuleProbeGeneratedFromShapeWorkflowTestModuleRunNodeModuleProbeAstAnchor {
@@ -70,7 +86,39 @@ relation ShapeWorkflowTestModuleRunNodeModuleProbeGeneratedFromShapeWorkflowTest
   connects ShapeWorkflowTestModule -> ShapeWorkflowTestModuleRunNodeModuleProbeAstAnchor
   roles { ShapeWorkflowTestModule as generated, ShapeWorkflowTestModuleRunNodeModuleProbeAstAnchor as syntax }
   expects ShapeWorkflowTestModuleRunNodeModuleProbeAstAnchor fingerprint ast.semantic_subtree_v1("sha256:75745c66740ccf4636f864ea2e9d312379117a9584dded509c2f55b19075fa43")
-  summary "fn ShapeWorkflowTestModule.runNodeModuleProbe generated from typescript function_declaration at packages/shp-cli/src/shape-workflow.test.ts:202-220."
+  summary "fn ShapeWorkflowTestModule.runNodeModuleProbe generated from typescript function_declaration at packages/shp-cli/src/shape-workflow.test.ts#runNodeModuleProbe."
+}
+
+relation ShapeWorkflowTestModuleRunPrecheckGeneratedFromShapeWorkflowTestModuleRunPrecheckAstAnchor {
+  kind generated_from
+  connects ShapeWorkflowTestModule -> ShapeWorkflowTestModuleRunPrecheckAstAnchor
+  roles { ShapeWorkflowTestModule as generated, ShapeWorkflowTestModuleRunPrecheckAstAnchor as syntax }
+  expects ShapeWorkflowTestModuleRunPrecheckAstAnchor fingerprint ast.semantic_subtree_v1("sha256:515e8a8498d129b721f69a07d399d9b576502813212144e04ae314efa9c897d6")
+  summary "fn ShapeWorkflowTestModule.runPrecheck generated from typescript function_declaration at packages/shp-cli/src/shape-workflow.test.ts#runPrecheck."
+}
+
+relation ShapeWorkflowTestModuleRunSkillGateGeneratedFromShapeWorkflowTestModuleRunSkillGateAstAnchor {
+  kind generated_from
+  connects ShapeWorkflowTestModule -> ShapeWorkflowTestModuleRunSkillGateAstAnchor
+  roles { ShapeWorkflowTestModule as generated, ShapeWorkflowTestModuleRunSkillGateAstAnchor as syntax }
+  expects ShapeWorkflowTestModuleRunSkillGateAstAnchor fingerprint ast.semantic_subtree_v1("sha256:ac32b962862c8691ba8e254698f1cdd04a55f6a1cd730540ff1639e191b12561")
+  summary "fn ShapeWorkflowTestModule.runSkillGate generated from typescript function_declaration at packages/shp-cli/src/shape-workflow.test.ts#runSkillGate."
+}
+
+relation ShapeWorkflowTestModuleRunSkillGateWithExecutionLogGeneratedFromShapeWorkflowTestModuleRunSkillGateWithExecutionLogAstAnchor {
+  kind generated_from
+  connects ShapeWorkflowTestModule -> ShapeWorkflowTestModuleRunSkillGateWithExecutionLogAstAnchor
+  roles { ShapeWorkflowTestModule as generated, ShapeWorkflowTestModuleRunSkillGateWithExecutionLogAstAnchor as syntax }
+  expects ShapeWorkflowTestModuleRunSkillGateWithExecutionLogAstAnchor fingerprint ast.semantic_subtree_v1("sha256:5951985a63345cb3293447af58a1e4cbe6d8f7f18160241293c29419d3632e18")
+  summary "fn ShapeWorkflowTestModule.runSkillGateWithExecutionLog generated from typescript function_declaration at packages/shp-cli/src/shape-workflow.test.ts#runSkillGateWithExecutionLog."
+}
+
+relation ShapeWorkflowTestModuleSkillsReleaseResultGeneratedFromShapeWorkflowTestModuleSkillsReleaseResultAstAnchor {
+  kind generated_from
+  connects ShapeWorkflowTestModule -> ShapeWorkflowTestModuleSkillsReleaseResultAstAnchor
+  roles { ShapeWorkflowTestModule as generated, ShapeWorkflowTestModuleSkillsReleaseResultAstAnchor as syntax }
+  expects ShapeWorkflowTestModuleSkillsReleaseResultAstAnchor fingerprint ast.semantic_subtree_v1("sha256:e5a649e01ded00ea7c29d82a71a7ffa9ef39b06a751500b1feb6bc4ee48b9040")
+  summary "fn ShapeWorkflowTestModule.skillsReleaseResult generated from typescript function_declaration at packages/shp-cli/src/shape-workflow.test.ts#skillsReleaseResult."
 }
 
 implementation ShapeWorkflowTestModuleImpl {

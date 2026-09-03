@@ -10,9 +10,10 @@ import type {
   ShapeModule,
   TargetKind
 } from "../language/generated/ast.ts";
-import type { ContextKind } from "../prelude.ts";
+import type { ContextKind, TraitTypeParameter } from "../prelude.ts";
 import type { ParseDiagnostic } from "../parser.ts";
 import type { ChangeTrigger, Provenance, ShapeTarget } from "../shape-domain.ts";
+import type { ModuleReferenceResolution } from "../module-resolution.ts";
 import type { IsoDateString } from "./iso-date.ts";
 
 export type { ChangeTrigger, Provenance, ShapeTarget } from "../shape-domain.ts";
@@ -42,6 +43,7 @@ export type SemanticDiagnostic =
       kind: "unknown_effects";
       component: string;
       functionName: string;
+      severity: "error" | "warning";
       filePath?: string;
       causedBy: string[];
     }
@@ -112,6 +114,16 @@ export type SemanticDiagnostic =
       rule: string;
       vertices: string[];
       hyperedges: { name: string; kind: string }[];
+      filePath?: string;
+      causedBy: string[];
+    }
+  | {
+      kind: "forbidden_path";
+      rule: string;
+      source: string;
+      target: string;
+      kinds: string[];
+      steps: { from: string; to: string; relation: string; kind: string }[];
       filePath?: string;
       causedBy: string[];
     }
@@ -252,6 +264,11 @@ export type CheckResult = {
 };
 
 export type CheckOptions = {
+  /**
+   * Treat `effects unknown` as a non-fatal warning for draft validation.
+   * Every other parse and semantic diagnostic remains blocking.
+   */
+  allowUnknownEffects?: boolean;
   changedFiles?: string[];
   enforceBindings?: boolean;
   includeFacts?: boolean;
@@ -447,10 +464,7 @@ export type DeclarationKind =
 
 export type DeclarationIndex = Record<DeclarationKind, Map<string, Set<string>>>;
 
-export type ResolutionResult =
-  | { kind: "resolved"; name: string }
-  | { kind: "unknown"; name: string }
-  | { kind: "ambiguous"; name: string; matches: string[] };
+export type ResolutionResult = ModuleReferenceResolution;
 
 export type TermInfo = {
   name: string;
@@ -624,7 +638,7 @@ export type FingerprintInfo = {
 
 export type TraitInfo = {
   name: string;
-  typeParams: string[];
+  typeParams: TraitTypeParameter[];
   finalForbids: FinalForbidPattern[];
   contextRequirements: TraitContextRequirement[];
   provenance: Provenance;
@@ -666,7 +680,12 @@ export type BindingInfo = {
 
 export type RuleInfo = {
   name: string;
-  whenHas: { subject: string; trait: string }[];
+  whenHas: {
+    subject: string;
+    trait: string;
+    traitResolution: ResolutionResult["kind"];
+    provenance: Provenance;
+  }[];
   finalForbidSubject?: string;
   forbidEffects: FinalForbidPattern[];
   forbidProvides: {
@@ -675,6 +694,14 @@ export type RuleInfo = {
     provenance: Provenance;
   }[];
   forbidHypercycles: {
+    kinds: string[];
+    provenance: Provenance;
+  }[];
+  forbidPaths: {
+    source: string;
+    sourceResolution: ResolutionResult["kind"];
+    target: string;
+    targetResolution: ResolutionResult["kind"];
     kinds: string[];
     provenance: Provenance;
   }[];

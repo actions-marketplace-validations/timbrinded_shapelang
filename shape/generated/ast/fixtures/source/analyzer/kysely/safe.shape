@@ -1,0 +1,33 @@
+module shape.generated.ast.fixtures.generated_source.analyzer.kysely.safe
+
+trait GeneratedAstAnchor {
+}
+
+trait GeneratedCandidate {
+}
+
+resource SafeModuleRetainAuditEventsAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor("fixtures/source/analyzer/kysely/safe.ts#retainAuditEvents")
+  fingerprint ast.semantic_subtree_v1("sha256:6dff60aaa1029753149984aecd80643c981413e51848a533ccfea3f92f0cf0db")
+}
+
+component SafeModule : GeneratedCandidate {
+  fn retainAuditEvents
+    source ts("fixtures/source/analyzer/kysely/safe.ts#retainAuditEvents")
+    effects unknown
+}
+
+relation SafeModuleRetainAuditEventsGeneratedFromSafeModuleRetainAuditEventsAstAnchor {
+  kind generated_from
+  connects SafeModule -> SafeModuleRetainAuditEventsAstAnchor
+  roles { SafeModule as generated, SafeModuleRetainAuditEventsAstAnchor as syntax }
+  expects SafeModuleRetainAuditEventsAstAnchor fingerprint ast.semantic_subtree_v1("sha256:6dff60aaa1029753149984aecd80643c981413e51848a533ccfea3f92f0cf0db")
+  summary "fn SafeModule.retainAuditEvents generated from typescript function_declaration at fixtures/source/analyzer/kysely/safe.ts#retainAuditEvents."
+}
+
+implementation SafeModuleImpl {
+  paths {
+    "fixtures/source/analyzer/kysely/safe.ts"
+  }
+  conforms_to SafeModule
+}

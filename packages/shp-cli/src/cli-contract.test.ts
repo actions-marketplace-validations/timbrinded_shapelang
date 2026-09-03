@@ -36,8 +36,9 @@ const cliPath = resolve(repoRoot, "packages/shp-cli/src/index.ts");
 // real byte comparison rather than a path-rewriting artefact.
 const PASS_FIXTURE = "fixtures/pass/append_only_append/audit.shape";
 const FAIL_FIXTURE = "fixtures/fail/append_only_hard_delete/audit.shape";
+const UNKNOWN_EFFECTS_FIXTURE = "fixtures/fail/unknown_effects/audit.shape";
 
-// The 11 commands documented in docs-site/src/content/docs/reference/cli.md.
+// The 12 commands documented in docs-site/src/content/docs/reference/cli.md.
 // The help-completeness test is driven from this list, so adding a command
 // without surfacing it in `shp --help` will break invariant 4.
 const ALL_COMMANDS = [
@@ -46,6 +47,7 @@ const ALL_COMMANDS = [
   "fmt",
   "explain",
   "graph",
+  "lsp",
   "memory",
   "obligations",
   "author",
@@ -127,15 +129,24 @@ describe("shp CLI contract matrix (area #60)", () => {
       expect(coverage.stderr).not.toContain("at ");
       expect(coverage.stderr).not.toMatch(/Error: .*\n\s+at /);
 
-      // `author` requires --changed-files AND --component (cli.md usage).
-      // Verified empirically: with neither flag the CLI reports BOTH missing
-      // inputs and exits 2 before generating any draft.
+      // `author` always requires --changed-files. Draft and author-prompt modes
+      // additionally require --component; critic mode reviews an existing
+      // proposal and therefore does not.
       const author = await runCli(["author"]);
       expect(author.exitCode).toBe(2);
       expect(author.stdout).toBe("");
       expect(author.stderr).toContain("--changed-files");
-      expect(author.stderr).toContain("--component");
       expect(author.stderr).not.toContain("at ");
+
+      const authorWithoutComponent = await runCli([
+        "author",
+        "--changed-files",
+        "fixtures/changed/audit_purge.txt"
+      ]);
+      expect(authorWithoutComponent.exitCode).toBe(2);
+      expect(authorWithoutComponent.stdout).toBe("");
+      expect(authorWithoutComponent.stderr).toContain("--component");
+      expect(authorWithoutComponent.stderr).not.toContain("at ");
     }
   );
 
@@ -290,6 +301,28 @@ describe("shp CLI / library semantic parity (area #60)", () => {
       // are not comparing one constant rendering against itself.
       expect(passLibResult.exitCode).not.toBe(failLibResult.exitCode);
       expect(passLibBody).not.toBe(failLibBody);
+    }
+  );
+
+  test(
+    "[locked-intended] draft validation only softens unknown effects " +
+      "— anchor: docs-site/src/content/docs/reference/cli.md Draft validation",
+    async () => {
+      const strict = await runCli(["check", UNKNOWN_EFFECTS_FIXTURE]);
+      expect(strict.exitCode).toBe(1);
+      expect(strict.stdout).toBe("");
+      expect(strict.stderr).toContain("error: unknown effects");
+
+      const draft = await runCli(["check", "--allow-unknown-effects", UNKNOWN_EFFECTS_FIXTURE]);
+      expect(draft.exitCode).toBe(0);
+      expect(draft.stderr).toBe("");
+      expect(draft.stdout).toContain("warning: unknown effects");
+      expect(draft.stdout).toContain("Shape check passed with warnings.");
+
+      const forbidden = await runCli(["check", "--allow-unknown-effects", FAIL_FIXTURE]);
+      expect(forbidden.exitCode).toBe(1);
+      expect(forbidden.stdout).toBe("");
+      expect(forbidden.stderr).toContain("error: forbidden effect");
     }
   );
 });

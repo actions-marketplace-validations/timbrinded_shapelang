@@ -7,45 +7,133 @@ trait GeneratedCandidate {
 }
 
 resource AnalyzerModuleAnalyzeSourceTextAstAnchor : GeneratedAstAnchor {
-  storage ast.anchor("packages/shp-checker/src/analyzer.ts:32-72")
-  fingerprint ast.semantic_subtree_v1("sha256:773904f01e6626e1dae05f2d1b36bc1fc6a0035347c191fd0894e13e01dba42e")
+  storage ast.anchor("packages/shp-checker/src/analyzer.ts#analyzeSourceText")
+  fingerprint ast.semantic_subtree_v1("sha256:a2641146c25106dded9e07f031592b635fdf09be9af8f112a143727280e2dc23")
 }
 
-resource AnalyzerModuleCollectDeclaredEffectsBySourcePathAstAnchor : GeneratedAstAnchor {
-  storage ast.anchor("packages/shp-checker/src/analyzer.ts:112-134")
-  fingerprint ast.semantic_subtree_v1("sha256:837a96062409fa3e5fed6f3f286d54bfb0b1781a964eda72ad6d18197ad723da")
+resource AnalyzerModuleCallEvidenceSpanAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor("packages/shp-checker/src/analyzer.ts#callEvidenceSpan")
+  fingerprint ast.semantic_subtree_v1("sha256:4123d4695cb8c1e7239c2e6fdd5c2e6179008f95b89697c3226546a7ba48bb06")
 }
 
-resource AnalyzerModuleCollectFunctionEffectsAstAnchor : GeneratedAstAnchor {
-  storage ast.anchor("packages/shp-checker/src/analyzer.ts:136-165")
-  fingerprint ast.semantic_subtree_v1("sha256:83059b8e4a5dfb2809d700f89fd43668f8284411e81c3a7e4c5fb4b28f5c6d65")
+resource AnalyzerModuleCollectLibraryCallMatchesAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor("packages/shp-checker/src/analyzer.ts#collectLibraryCallMatches")
+  fingerprint ast.semantic_subtree_v1("sha256:6ac6ba9800f460a92527f628b1320b8b52794353214ad0c98c0a3f05d4f511ce")
 }
 
-resource AnalyzerModuleCompareAnalyzerHintsToShapeAstAnchor : GeneratedAstAnchor {
-  storage ast.anchor("packages/shp-checker/src/analyzer.ts:74-93")
-  fingerprint ast.semantic_subtree_v1("sha256:2b3e117da1212fe8645c7659bb5fbbcb1e8813fb1f1405ec0028633491ab01ab")
+resource AnalyzerModuleCollectLineStartsAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor("packages/shp-checker/src/analyzer.ts#collectLineStarts")
+  fingerprint ast.semantic_subtree_v1("sha256:fb88468a7992656fd944eb5a7cb861eaa43887a30e91f0fbdd2c17dbf97fde45")
 }
 
-resource AnalyzerModuleFormatAnalyzerWarningsAstAnchor : GeneratedAstAnchor {
-  storage ast.anchor("packages/shp-checker/src/analyzer.ts:95-110")
-  fingerprint ast.semantic_subtree_v1("sha256:09fe3839995abefbd70e712c86cc428892c54248ec2dcce95b7c856344982fd2")
+resource AnalyzerModuleCollectRawSqlMatchesAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor("packages/shp-checker/src/analyzer.ts#collectRawSqlMatches")
+  fingerprint ast.semantic_subtree_v1("sha256:200134f4e6ff133abfcdcdb074db64448788f7c1b70a523cdf55c8ecae5f5939")
+}
+
+resource AnalyzerModuleCollectSqlFileMatchesAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor("packages/shp-checker/src/analyzer.ts#collectSqlFileMatches")
+  fingerprint ast.semantic_subtree_v1("sha256:696a4550b6cd4a62466585cc87e2a3538653247a34bcf2c65c8ac0776632ef32")
+}
+
+resource AnalyzerModuleCollectTypeScriptMatchesAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor("packages/shp-checker/src/analyzer.ts#collectTypeScriptMatches")
+  fingerprint ast.semantic_subtree_v1("sha256:a44de48a1f2dc0f983e5c427bf0ce30d2819058eecc3c5c1e03b806ac506ec8f")
+}
+
+resource AnalyzerModuleCompareAnalyzerMatchesAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor("packages/shp-checker/src/analyzer.ts#compareAnalyzerMatches")
+  fingerprint ast.semantic_subtree_v1("sha256:4a8d060f69662daf610d242458e4dfa5bad41d99840938ba481a0a5a378d1f0f")
+}
+
+resource AnalyzerModuleFindDirectRawSqlLiteralAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor("packages/shp-checker/src/analyzer.ts#findDirectRawSqlLiteral")
+  fingerprint ast.semantic_subtree_v1("sha256:a5790560280c9e15e96b301eb9ecfbd7b083a6f09c0e7a7ff4b4e5e159d892f0")
+}
+
+resource AnalyzerModuleIsDirectArgumentBoundaryAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor("packages/shp-checker/src/analyzer.ts#isDirectArgumentBoundary")
+  fingerprint ast.semantic_subtree_v1("sha256:e54e25c5c75de2cb99ce64a5611fe9a24aa29747a98c2495903451c60de9d01e")
+}
+
+resource AnalyzerModuleIsSqlTemplateTagAtAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor("packages/shp-checker/src/analyzer.ts#isSqlTemplateTagAt")
+  fingerprint ast.semantic_subtree_v1("sha256:1aaf7ec0ced84be04867992f312dc1a6e98411f000bf0c473522d488ac12ed4c")
+}
+
+resource AnalyzerModuleIsUsableRawSqlLiteralAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor("packages/shp-checker/src/analyzer.ts#isUsableRawSqlLiteral")
+  fingerprint ast.semantic_subtree_v1("sha256:6e51f8f73ad2c43507d3029c4ee6d79a6614a31415c5778f4b13270b81a544c3")
+}
+
+resource AnalyzerModuleLineNumberAtOffsetAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor("packages/shp-checker/src/analyzer.ts#lineNumberAtOffset")
+  fingerprint ast.semantic_subtree_v1("sha256:eb132453b124a0e4d30c9ae36da0b7327f77d3b9efe2c4b57531e5ce32f79a03")
+}
+
+resource AnalyzerModuleLineStartOffsetAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor("packages/shp-checker/src/analyzer.ts#lineStartOffset")
+  fingerprint ast.semantic_subtree_v1("sha256:c3f3f1dd825f88054bf54dc849611f2308ca886d9de6f4fc77f9abe04b949825")
+}
+
+resource AnalyzerModuleReadDirectLibraryTargetAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor("packages/shp-checker/src/analyzer.ts#readDirectLibraryTarget")
+  fingerprint ast.semantic_subtree_v1("sha256:1bf7e3c7d0938310422d643e656a40c100fca247507ccd0729be6e12a31d29fa")
+}
+
+resource AnalyzerModuleTargetIdentityKeyAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor("packages/shp-checker/src/analyzer.ts#targetIdentityKey")
+  fingerprint ast.semantic_subtree_v1("sha256:23589f91891b9e5d757abe39a82a57f08d44477e07ae8009f0eebe9cae53011f")
 }
 
 component AnalyzerModule : GeneratedCandidate {
   fn analyzeSourceText
-    source ts("packages/shp-checker/src/analyzer.ts:32-72")
+    source ts("packages/shp-checker/src/analyzer.ts#analyzeSourceText")
     effects unknown
-  fn collectDeclaredEffectsBySourcePath
-    source ts("packages/shp-checker/src/analyzer.ts:112-134")
+  fn callEvidenceSpan
+    source ts("packages/shp-checker/src/analyzer.ts#callEvidenceSpan")
     effects unknown
-  fn collectFunctionEffects
-    source ts("packages/shp-checker/src/analyzer.ts:136-165")
+  fn collectLibraryCallMatches
+    source ts("packages/shp-checker/src/analyzer.ts#collectLibraryCallMatches")
     effects unknown
-  fn compareAnalyzerHintsToShape
-    source ts("packages/shp-checker/src/analyzer.ts:74-93")
+  fn collectLineStarts
+    source ts("packages/shp-checker/src/analyzer.ts#collectLineStarts")
     effects unknown
-  fn formatAnalyzerWarnings
-    source ts("packages/shp-checker/src/analyzer.ts:95-110")
+  fn collectRawSqlMatches
+    source ts("packages/shp-checker/src/analyzer.ts#collectRawSqlMatches")
+    effects unknown
+  fn collectSqlFileMatches
+    source ts("packages/shp-checker/src/analyzer.ts#collectSqlFileMatches")
+    effects unknown
+  fn collectTypeScriptMatches
+    source ts("packages/shp-checker/src/analyzer.ts#collectTypeScriptMatches")
+    effects unknown
+  fn compareAnalyzerMatches
+    source ts("packages/shp-checker/src/analyzer.ts#compareAnalyzerMatches")
+    effects unknown
+  fn findDirectRawSqlLiteral
+    source ts("packages/shp-checker/src/analyzer.ts#findDirectRawSqlLiteral")
+    effects unknown
+  fn isDirectArgumentBoundary
+    source ts("packages/shp-checker/src/analyzer.ts#isDirectArgumentBoundary")
+    effects unknown
+  fn isSqlTemplateTagAt
+    source ts("packages/shp-checker/src/analyzer.ts#isSqlTemplateTagAt")
+    effects unknown
+  fn isUsableRawSqlLiteral
+    source ts("packages/shp-checker/src/analyzer.ts#isUsableRawSqlLiteral")
+    effects unknown
+  fn lineNumberAtOffset
+    source ts("packages/shp-checker/src/analyzer.ts#lineNumberAtOffset")
+    effects unknown
+  fn lineStartOffset
+    source ts("packages/shp-checker/src/analyzer.ts#lineStartOffset")
+    effects unknown
+  fn readDirectLibraryTarget
+    source ts("packages/shp-checker/src/analyzer.ts#readDirectLibraryTarget")
+    effects unknown
+  fn targetIdentityKey
+    source ts("packages/shp-checker/src/analyzer.ts#targetIdentityKey")
     effects unknown
 }
 
@@ -53,40 +141,128 @@ relation AnalyzerModuleAnalyzeSourceTextGeneratedFromAnalyzerModuleAnalyzeSource
   kind generated_from
   connects AnalyzerModule -> AnalyzerModuleAnalyzeSourceTextAstAnchor
   roles { AnalyzerModule as generated, AnalyzerModuleAnalyzeSourceTextAstAnchor as syntax }
-  expects AnalyzerModuleAnalyzeSourceTextAstAnchor fingerprint ast.semantic_subtree_v1("sha256:773904f01e6626e1dae05f2d1b36bc1fc6a0035347c191fd0894e13e01dba42e")
-  summary "fn AnalyzerModule.analyzeSourceText generated from typescript function_declaration at packages/shp-checker/src/analyzer.ts:32-72."
+  expects AnalyzerModuleAnalyzeSourceTextAstAnchor fingerprint ast.semantic_subtree_v1("sha256:a2641146c25106dded9e07f031592b635fdf09be9af8f112a143727280e2dc23")
+  summary "fn AnalyzerModule.analyzeSourceText generated from typescript function_declaration at packages/shp-checker/src/analyzer.ts#analyzeSourceText."
 }
 
-relation AnalyzerModuleCollectDeclaredEffectsBySourcePathGeneratedFromAnalyzerModuleCollectDeclaredEffectsBySourcePathAstAnchor {
+relation AnalyzerModuleCallEvidenceSpanGeneratedFromAnalyzerModuleCallEvidenceSpanAstAnchor {
   kind generated_from
-  connects AnalyzerModule -> AnalyzerModuleCollectDeclaredEffectsBySourcePathAstAnchor
-  roles { AnalyzerModule as generated, AnalyzerModuleCollectDeclaredEffectsBySourcePathAstAnchor as syntax }
-  expects AnalyzerModuleCollectDeclaredEffectsBySourcePathAstAnchor fingerprint ast.semantic_subtree_v1("sha256:837a96062409fa3e5fed6f3f286d54bfb0b1781a964eda72ad6d18197ad723da")
-  summary "fn AnalyzerModule.collectDeclaredEffectsBySourcePath generated from typescript function_declaration at packages/shp-checker/src/analyzer.ts:112-134."
+  connects AnalyzerModule -> AnalyzerModuleCallEvidenceSpanAstAnchor
+  roles { AnalyzerModule as generated, AnalyzerModuleCallEvidenceSpanAstAnchor as syntax }
+  expects AnalyzerModuleCallEvidenceSpanAstAnchor fingerprint ast.semantic_subtree_v1("sha256:4123d4695cb8c1e7239c2e6fdd5c2e6179008f95b89697c3226546a7ba48bb06")
+  summary "fn AnalyzerModule.callEvidenceSpan generated from typescript function_declaration at packages/shp-checker/src/analyzer.ts#callEvidenceSpan."
 }
 
-relation AnalyzerModuleCollectFunctionEffectsGeneratedFromAnalyzerModuleCollectFunctionEffectsAstAnchor {
+relation AnalyzerModuleCollectLibraryCallMatchesGeneratedFromAnalyzerModuleCollectLibraryCallMatchesAstAnchor {
   kind generated_from
-  connects AnalyzerModule -> AnalyzerModuleCollectFunctionEffectsAstAnchor
-  roles { AnalyzerModule as generated, AnalyzerModuleCollectFunctionEffectsAstAnchor as syntax }
-  expects AnalyzerModuleCollectFunctionEffectsAstAnchor fingerprint ast.semantic_subtree_v1("sha256:83059b8e4a5dfb2809d700f89fd43668f8284411e81c3a7e4c5fb4b28f5c6d65")
-  summary "fn AnalyzerModule.collectFunctionEffects generated from typescript function_declaration at packages/shp-checker/src/analyzer.ts:136-165."
+  connects AnalyzerModule -> AnalyzerModuleCollectLibraryCallMatchesAstAnchor
+  roles { AnalyzerModule as generated, AnalyzerModuleCollectLibraryCallMatchesAstAnchor as syntax }
+  expects AnalyzerModuleCollectLibraryCallMatchesAstAnchor fingerprint ast.semantic_subtree_v1("sha256:6ac6ba9800f460a92527f628b1320b8b52794353214ad0c98c0a3f05d4f511ce")
+  summary "fn AnalyzerModule.collectLibraryCallMatches generated from typescript function_declaration at packages/shp-checker/src/analyzer.ts#collectLibraryCallMatches."
 }
 
-relation AnalyzerModuleCompareAnalyzerHintsToShapeGeneratedFromAnalyzerModuleCompareAnalyzerHintsToShapeAstAnchor {
+relation AnalyzerModuleCollectLineStartsGeneratedFromAnalyzerModuleCollectLineStartsAstAnchor {
   kind generated_from
-  connects AnalyzerModule -> AnalyzerModuleCompareAnalyzerHintsToShapeAstAnchor
-  roles { AnalyzerModule as generated, AnalyzerModuleCompareAnalyzerHintsToShapeAstAnchor as syntax }
-  expects AnalyzerModuleCompareAnalyzerHintsToShapeAstAnchor fingerprint ast.semantic_subtree_v1("sha256:2b3e117da1212fe8645c7659bb5fbbcb1e8813fb1f1405ec0028633491ab01ab")
-  summary "fn AnalyzerModule.compareAnalyzerHintsToShape generated from typescript function_declaration at packages/shp-checker/src/analyzer.ts:74-93."
+  connects AnalyzerModule -> AnalyzerModuleCollectLineStartsAstAnchor
+  roles { AnalyzerModule as generated, AnalyzerModuleCollectLineStartsAstAnchor as syntax }
+  expects AnalyzerModuleCollectLineStartsAstAnchor fingerprint ast.semantic_subtree_v1("sha256:fb88468a7992656fd944eb5a7cb861eaa43887a30e91f0fbdd2c17dbf97fde45")
+  summary "fn AnalyzerModule.collectLineStarts generated from typescript function_declaration at packages/shp-checker/src/analyzer.ts#collectLineStarts."
 }
 
-relation AnalyzerModuleFormatAnalyzerWarningsGeneratedFromAnalyzerModuleFormatAnalyzerWarningsAstAnchor {
+relation AnalyzerModuleCollectRawSqlMatchesGeneratedFromAnalyzerModuleCollectRawSqlMatchesAstAnchor {
   kind generated_from
-  connects AnalyzerModule -> AnalyzerModuleFormatAnalyzerWarningsAstAnchor
-  roles { AnalyzerModule as generated, AnalyzerModuleFormatAnalyzerWarningsAstAnchor as syntax }
-  expects AnalyzerModuleFormatAnalyzerWarningsAstAnchor fingerprint ast.semantic_subtree_v1("sha256:09fe3839995abefbd70e712c86cc428892c54248ec2dcce95b7c856344982fd2")
-  summary "fn AnalyzerModule.formatAnalyzerWarnings generated from typescript function_declaration at packages/shp-checker/src/analyzer.ts:95-110."
+  connects AnalyzerModule -> AnalyzerModuleCollectRawSqlMatchesAstAnchor
+  roles { AnalyzerModule as generated, AnalyzerModuleCollectRawSqlMatchesAstAnchor as syntax }
+  expects AnalyzerModuleCollectRawSqlMatchesAstAnchor fingerprint ast.semantic_subtree_v1("sha256:200134f4e6ff133abfcdcdb074db64448788f7c1b70a523cdf55c8ecae5f5939")
+  summary "fn AnalyzerModule.collectRawSqlMatches generated from typescript function_declaration at packages/shp-checker/src/analyzer.ts#collectRawSqlMatches."
+}
+
+relation AnalyzerModuleCollectSqlFileMatchesGeneratedFromAnalyzerModuleCollectSqlFileMatchesAstAnchor {
+  kind generated_from
+  connects AnalyzerModule -> AnalyzerModuleCollectSqlFileMatchesAstAnchor
+  roles { AnalyzerModule as generated, AnalyzerModuleCollectSqlFileMatchesAstAnchor as syntax }
+  expects AnalyzerModuleCollectSqlFileMatchesAstAnchor fingerprint ast.semantic_subtree_v1("sha256:696a4550b6cd4a62466585cc87e2a3538653247a34bcf2c65c8ac0776632ef32")
+  summary "fn AnalyzerModule.collectSqlFileMatches generated from typescript function_declaration at packages/shp-checker/src/analyzer.ts#collectSqlFileMatches."
+}
+
+relation AnalyzerModuleCollectTypeScriptMatchesGeneratedFromAnalyzerModuleCollectTypeScriptMatchesAstAnchor {
+  kind generated_from
+  connects AnalyzerModule -> AnalyzerModuleCollectTypeScriptMatchesAstAnchor
+  roles { AnalyzerModule as generated, AnalyzerModuleCollectTypeScriptMatchesAstAnchor as syntax }
+  expects AnalyzerModuleCollectTypeScriptMatchesAstAnchor fingerprint ast.semantic_subtree_v1("sha256:a44de48a1f2dc0f983e5c427bf0ce30d2819058eecc3c5c1e03b806ac506ec8f")
+  summary "fn AnalyzerModule.collectTypeScriptMatches generated from typescript function_declaration at packages/shp-checker/src/analyzer.ts#collectTypeScriptMatches."
+}
+
+relation AnalyzerModuleCompareAnalyzerMatchesGeneratedFromAnalyzerModuleCompareAnalyzerMatchesAstAnchor {
+  kind generated_from
+  connects AnalyzerModule -> AnalyzerModuleCompareAnalyzerMatchesAstAnchor
+  roles { AnalyzerModule as generated, AnalyzerModuleCompareAnalyzerMatchesAstAnchor as syntax }
+  expects AnalyzerModuleCompareAnalyzerMatchesAstAnchor fingerprint ast.semantic_subtree_v1("sha256:4a8d060f69662daf610d242458e4dfa5bad41d99840938ba481a0a5a378d1f0f")
+  summary "fn AnalyzerModule.compareAnalyzerMatches generated from typescript function_declaration at packages/shp-checker/src/analyzer.ts#compareAnalyzerMatches."
+}
+
+relation AnalyzerModuleFindDirectRawSqlLiteralGeneratedFromAnalyzerModuleFindDirectRawSqlLiteralAstAnchor {
+  kind generated_from
+  connects AnalyzerModule -> AnalyzerModuleFindDirectRawSqlLiteralAstAnchor
+  roles { AnalyzerModule as generated, AnalyzerModuleFindDirectRawSqlLiteralAstAnchor as syntax }
+  expects AnalyzerModuleFindDirectRawSqlLiteralAstAnchor fingerprint ast.semantic_subtree_v1("sha256:a5790560280c9e15e96b301eb9ecfbd7b083a6f09c0e7a7ff4b4e5e159d892f0")
+  summary "fn AnalyzerModule.findDirectRawSqlLiteral generated from typescript function_declaration at packages/shp-checker/src/analyzer.ts#findDirectRawSqlLiteral."
+}
+
+relation AnalyzerModuleIsDirectArgumentBoundaryGeneratedFromAnalyzerModuleIsDirectArgumentBoundaryAstAnchor {
+  kind generated_from
+  connects AnalyzerModule -> AnalyzerModuleIsDirectArgumentBoundaryAstAnchor
+  roles { AnalyzerModule as generated, AnalyzerModuleIsDirectArgumentBoundaryAstAnchor as syntax }
+  expects AnalyzerModuleIsDirectArgumentBoundaryAstAnchor fingerprint ast.semantic_subtree_v1("sha256:e54e25c5c75de2cb99ce64a5611fe9a24aa29747a98c2495903451c60de9d01e")
+  summary "fn AnalyzerModule.isDirectArgumentBoundary generated from typescript function_declaration at packages/shp-checker/src/analyzer.ts#isDirectArgumentBoundary."
+}
+
+relation AnalyzerModuleIsSqlTemplateTagAtGeneratedFromAnalyzerModuleIsSqlTemplateTagAtAstAnchor {
+  kind generated_from
+  connects AnalyzerModule -> AnalyzerModuleIsSqlTemplateTagAtAstAnchor
+  roles { AnalyzerModule as generated, AnalyzerModuleIsSqlTemplateTagAtAstAnchor as syntax }
+  expects AnalyzerModuleIsSqlTemplateTagAtAstAnchor fingerprint ast.semantic_subtree_v1("sha256:1aaf7ec0ced84be04867992f312dc1a6e98411f000bf0c473522d488ac12ed4c")
+  summary "fn AnalyzerModule.isSqlTemplateTagAt generated from typescript function_declaration at packages/shp-checker/src/analyzer.ts#isSqlTemplateTagAt."
+}
+
+relation AnalyzerModuleIsUsableRawSqlLiteralGeneratedFromAnalyzerModuleIsUsableRawSqlLiteralAstAnchor {
+  kind generated_from
+  connects AnalyzerModule -> AnalyzerModuleIsUsableRawSqlLiteralAstAnchor
+  roles { AnalyzerModule as generated, AnalyzerModuleIsUsableRawSqlLiteralAstAnchor as syntax }
+  expects AnalyzerModuleIsUsableRawSqlLiteralAstAnchor fingerprint ast.semantic_subtree_v1("sha256:6e51f8f73ad2c43507d3029c4ee6d79a6614a31415c5778f4b13270b81a544c3")
+  summary "fn AnalyzerModule.isUsableRawSqlLiteral generated from typescript function_declaration at packages/shp-checker/src/analyzer.ts#isUsableRawSqlLiteral."
+}
+
+relation AnalyzerModuleLineNumberAtOffsetGeneratedFromAnalyzerModuleLineNumberAtOffsetAstAnchor {
+  kind generated_from
+  connects AnalyzerModule -> AnalyzerModuleLineNumberAtOffsetAstAnchor
+  roles { AnalyzerModule as generated, AnalyzerModuleLineNumberAtOffsetAstAnchor as syntax }
+  expects AnalyzerModuleLineNumberAtOffsetAstAnchor fingerprint ast.semantic_subtree_v1("sha256:eb132453b124a0e4d30c9ae36da0b7327f77d3b9efe2c4b57531e5ce32f79a03")
+  summary "fn AnalyzerModule.lineNumberAtOffset generated from typescript function_declaration at packages/shp-checker/src/analyzer.ts#lineNumberAtOffset."
+}
+
+relation AnalyzerModuleLineStartOffsetGeneratedFromAnalyzerModuleLineStartOffsetAstAnchor {
+  kind generated_from
+  connects AnalyzerModule -> AnalyzerModuleLineStartOffsetAstAnchor
+  roles { AnalyzerModule as generated, AnalyzerModuleLineStartOffsetAstAnchor as syntax }
+  expects AnalyzerModuleLineStartOffsetAstAnchor fingerprint ast.semantic_subtree_v1("sha256:c3f3f1dd825f88054bf54dc849611f2308ca886d9de6f4fc77f9abe04b949825")
+  summary "fn AnalyzerModule.lineStartOffset generated from typescript function_declaration at packages/shp-checker/src/analyzer.ts#lineStartOffset."
+}
+
+relation AnalyzerModuleReadDirectLibraryTargetGeneratedFromAnalyzerModuleReadDirectLibraryTargetAstAnchor {
+  kind generated_from
+  connects AnalyzerModule -> AnalyzerModuleReadDirectLibraryTargetAstAnchor
+  roles { AnalyzerModule as generated, AnalyzerModuleReadDirectLibraryTargetAstAnchor as syntax }
+  expects AnalyzerModuleReadDirectLibraryTargetAstAnchor fingerprint ast.semantic_subtree_v1("sha256:1bf7e3c7d0938310422d643e656a40c100fca247507ccd0729be6e12a31d29fa")
+  summary "fn AnalyzerModule.readDirectLibraryTarget generated from typescript function_declaration at packages/shp-checker/src/analyzer.ts#readDirectLibraryTarget."
+}
+
+relation AnalyzerModuleTargetIdentityKeyGeneratedFromAnalyzerModuleTargetIdentityKeyAstAnchor {
+  kind generated_from
+  connects AnalyzerModule -> AnalyzerModuleTargetIdentityKeyAstAnchor
+  roles { AnalyzerModule as generated, AnalyzerModuleTargetIdentityKeyAstAnchor as syntax }
+  expects AnalyzerModuleTargetIdentityKeyAstAnchor fingerprint ast.semantic_subtree_v1("sha256:23589f91891b9e5d757abe39a82a57f08d44477e07ae8009f0eebe9cae53011f")
+  summary "fn AnalyzerModule.targetIdentityKey generated from typescript function_declaration at packages/shp-checker/src/analyzer.ts#targetIdentityKey."
 }
 
 implementation AnalyzerModuleImpl {

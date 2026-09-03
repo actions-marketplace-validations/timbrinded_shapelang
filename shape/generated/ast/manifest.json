@@ -3,31 +3,17 @@
   "generatedAt": "deterministic",
   "entries": [
     {
-      "module": "shape.generated.ast.github.scripts.check_claude_shape_review",
-      "path": "shape/generated/ast/.github/scripts/check-claude-shape-review.shape",
+      "module": "shape.generated.ast.github.scripts.run_claude_skill",
+      "path": "shape/generated/ast/.github/scripts/run-claude-skill.shape",
       "sources": [
-        ".github/scripts/check-claude-shape-review.mjs"
+        ".github/scripts/run-claude-skill.mjs"
       ]
     },
     {
-      "module": "shape.generated.ast.github.scripts.extract_claude_shape_review",
-      "path": "shape/generated/ast/.github/scripts/extract-claude-shape-review.shape",
+      "module": "shape.generated.ast.github.scripts.skills_release_config",
+      "path": "shape/generated/ast/.github/scripts/skills-release-config.shape",
       "sources": [
-        ".github/scripts/extract-claude-shape-review.mjs"
-      ]
-    },
-    {
-      "module": "shape.generated.ast.github.scripts.run_claude_shape_review",
-      "path": "shape/generated/ast/.github/scripts/run-claude-shape-review.shape",
-      "sources": [
-        ".github/scripts/run-claude-shape-review.mjs"
-      ]
-    },
-    {
-      "module": "shape.generated.ast.github.scripts.shape_review_contract",
-      "path": "shape/generated/ast/.github/scripts/shape-review-contract.shape",
-      "sources": [
-        ".github/scripts/shape-review-contract.mjs"
+        ".github/scripts/skills-release-config.mjs"
       ]
     },
     {
@@ -42,6 +28,55 @@
       "path": "shape/generated/ast/docs-site/astro.config.shape",
       "sources": [
         "docs-site/astro.config.mjs"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.docs_site.scripts.infographics.concepts",
+      "path": "shape/generated/ast/docs-site/scripts/infographics/concepts.shape",
+      "sources": [
+        "docs-site/scripts/infographics/concepts.mjs"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.docs_site.scripts.infographics.diagram_runtime",
+      "path": "shape/generated/ast/docs-site/scripts/infographics/diagram-runtime.shape",
+      "sources": [
+        "docs-site/scripts/infographics/diagram-runtime.js"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.docs_site.scripts.infographics.frame_template",
+      "path": "shape/generated/ast/docs-site/scripts/infographics/frame-template.shape",
+      "sources": [
+        "docs-site/scripts/infographics/frame-template.mjs"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.docs_site.scripts.infographics.frames",
+      "path": "shape/generated/ast/docs-site/scripts/infographics/frames.shape",
+      "sources": [
+        "docs-site/scripts/infographics/frames.mjs"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.docs_site.scripts.infographics.generate_icons",
+      "path": "shape/generated/ast/docs-site/scripts/infographics/generate-icons.shape",
+      "sources": [
+        "docs-site/scripts/infographics/generate-icons.mjs"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.docs_site.scripts.infographics.icons",
+      "path": "shape/generated/ast/docs-site/scripts/infographics/icons.shape",
+      "sources": [
+        "docs-site/scripts/infographics/icons.js"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.docs_site.scripts.infographics.render",
+      "path": "shape/generated/ast/docs-site/scripts/infographics/render.shape",
+      "sources": [
+        "docs-site/scripts/infographics/render.mjs"
       ]
     },
     {
@@ -73,6 +108,188 @@
       ]
     },
     {
+      "module": "shape.generated.ast.experiments.semantic_kernel.harness.benchmark",
+      "path": "shape/generated/ast/experiments/semantic-kernel/harness/benchmark.shape",
+      "sources": [
+        "experiments/semantic-kernel/harness/benchmark.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.experiments.semantic_kernel.harness.e2e",
+      "path": "shape/generated/ast/experiments/semantic-kernel/harness/e2e.shape",
+      "sources": [
+        "experiments/semantic-kernel/harness/e2e.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.experiments.semantic_kernel.harness.protocol_test",
+      "path": "shape/generated/ast/experiments/semantic-kernel/harness/protocol.test.shape",
+      "sources": [
+        "experiments/semantic-kernel/harness/protocol.test.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.experiments.semantic_kernel.harness.protocol",
+      "path": "shape/generated/ast/experiments/semantic-kernel/harness/protocol.shape",
+      "sources": [
+        "experiments/semantic-kernel/harness/protocol.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.experiments.semantic_kernel.harness.runtime",
+      "path": "shape/generated/ast/experiments/semantic-kernel/harness/runtime.shape",
+      "sources": [
+        "experiments/semantic-kernel/harness/runtime.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.experiments.semantic_kernel.src.lib",
+      "path": "shape/generated/ast/experiments/semantic-kernel/src/lib.shape",
+      "sources": [
+        "experiments/semantic-kernel/src/lib.rs"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.experiments.semantic_kernel.src.main",
+      "path": "shape/generated/ast/experiments/semantic-kernel/src/main.shape",
+      "sources": [
+        "experiments/semantic-kernel/src/main.rs"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.experiments.semantic_kernel.tests.kernel",
+      "path": "shape/generated/ast/experiments/semantic-kernel/tests/kernel.shape",
+      "sources": [
+        "experiments/semantic-kernel/tests/kernel.rs"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.fixtures.skills.index.coverage_gaps.src.upload",
+      "path": "shape/generated/ast/fixtures/skills/index/coverage-gaps/src/upload.shape",
+      "sources": [
+        "fixtures/skills/index/coverage-gaps/src/upload.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.fixtures.skills.index.coverage_gaps.src.worker",
+      "path": "shape/generated/ast/fixtures/skills/index/coverage-gaps/src/worker.shape",
+      "sources": [
+        "fixtures/skills/index/coverage-gaps/src/worker.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.fixtures.skills.index.missing_ast.src.auth",
+      "path": "shape/generated/ast/fixtures/skills/index/missing-ast/src/auth.shape",
+      "sources": [
+        "fixtures/skills/index/missing-ast/src/auth.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.fixtures.skills.index.no_invariant.src.format_label",
+      "path": "shape/generated/ast/fixtures/skills/index/no-invariant/src/format-label.shape",
+      "sources": [
+        "fixtures/skills/index/no-invariant/src/format-label.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.fixtures.skills.review.cross_object.base.catalog",
+      "path": "shape/generated/ast/fixtures/skills/review/cross-object/base/catalog.shape",
+      "sources": [
+        "fixtures/skills/review/cross-object/base/catalog.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.fixtures.skills.review.cross_object.generated_candidate.catalog",
+      "path": "shape/generated/ast/fixtures/skills/review/cross-object/candidate/catalog.shape",
+      "sources": [
+        "fixtures/skills/review/cross-object/candidate/catalog.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.fixtures.skills.review.cross_object.generated_candidate.presenter",
+      "path": "shape/generated/ast/fixtures/skills/review/cross-object/candidate/presenter.shape",
+      "sources": [
+        "fixtures/skills/review/cross-object/candidate/presenter.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.fixtures.skills.review.root_cause_grouping.base.range",
+      "path": "shape/generated/ast/fixtures/skills/review/root-cause-grouping/base/range.shape",
+      "sources": [
+        "fixtures/skills/review/root-cause-grouping/base/range.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.fixtures.skills.review.root_cause_grouping.generated_candidate.metrics",
+      "path": "shape/generated/ast/fixtures/skills/review/root-cause-grouping/candidate/metrics.shape",
+      "sources": [
+        "fixtures/skills/review/root-cause-grouping/candidate/metrics.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.fixtures.skills.review.root_cause_grouping.generated_candidate.range",
+      "path": "shape/generated/ast/fixtures/skills/review/root-cause-grouping/candidate/range.shape",
+      "sources": [
+        "fixtures/skills/review/root-cause-grouping/candidate/range.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.fixtures.skills.review.stale_model.generated_candidate.report",
+      "path": "shape/generated/ast/fixtures/skills/review/stale-model/candidate/report.shape",
+      "sources": [
+        "fixtures/skills/review/stale-model/candidate/report.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.fixtures.skills.unix_system_visualiser.connected.src.system",
+      "path": "shape/generated/ast/fixtures/skills/unix-system-visualiser/connected/src/system.shape",
+      "sources": [
+        "fixtures/skills/unix-system-visualiser/connected/src/system.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.fixtures.generated_source.analyzer.drizzle.destructive",
+      "path": "shape/generated/ast/fixtures/source/analyzer/drizzle/destructive.shape",
+      "sources": [
+        "fixtures/source/analyzer/drizzle/destructive.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.fixtures.generated_source.analyzer.drizzle.safe",
+      "path": "shape/generated/ast/fixtures/source/analyzer/drizzle/safe.shape",
+      "sources": [
+        "fixtures/source/analyzer/drizzle/safe.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.fixtures.generated_source.analyzer.kysely.destructive",
+      "path": "shape/generated/ast/fixtures/source/analyzer/kysely/destructive.shape",
+      "sources": [
+        "fixtures/source/analyzer/kysely/destructive.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.fixtures.generated_source.analyzer.kysely.safe",
+      "path": "shape/generated/ast/fixtures/source/analyzer/kysely/safe.shape",
+      "sources": [
+        "fixtures/source/analyzer/kysely/safe.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.fixtures.generated_source.analyzer.prisma.destructive",
+      "path": "shape/generated/ast/fixtures/source/analyzer/prisma/destructive.shape",
+      "sources": [
+        "fixtures/source/analyzer/prisma/destructive.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.fixtures.generated_source.analyzer.prisma.safe",
+      "path": "shape/generated/ast/fixtures/source/analyzer/prisma/safe.shape",
+      "sources": [
+        "fixtures/source/analyzer/prisma/safe.ts"
+      ]
+    },
+    {
       "module": "shape.generated.ast.fixtures.generated_source.audit_purge",
       "path": "shape/generated/ast/fixtures/source/audit_purge.shape",
       "sources": [
@@ -91,6 +308,48 @@
       "path": "shape/generated/ast/fixtures/source/rust/audit_store.shape",
       "sources": [
         "fixtures/source/rust/audit_store.rs"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.packages.shp_checker.src.analyzer_lexical",
+      "path": "shape/generated/ast/packages/shp-checker/src/analyzer-lexical.shape",
+      "sources": [
+        "packages/shp-checker/src/analyzer-lexical.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.packages.shp_checker.src.analyzer_scopes",
+      "path": "shape/generated/ast/packages/shp-checker/src/analyzer-scopes.shape",
+      "sources": [
+        "packages/shp-checker/src/analyzer-scopes.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.packages.shp_checker.src.analyzer_shape",
+      "path": "shape/generated/ast/packages/shp-checker/src/analyzer-shape.shape",
+      "sources": [
+        "packages/shp-checker/src/analyzer-shape.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.packages.shp_checker.src.analyzer_sql",
+      "path": "shape/generated/ast/packages/shp-checker/src/analyzer-sql.shape",
+      "sources": [
+        "packages/shp-checker/src/analyzer-sql.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.packages.shp_checker.src.analyzer_types",
+      "path": "shape/generated/ast/packages/shp-checker/src/analyzer-types.shape",
+      "sources": [
+        "packages/shp-checker/src/analyzer-types.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.packages.shp_checker.src.analyzer_fixtures_test",
+      "path": "shape/generated/ast/packages/shp-checker/src/analyzer.fixtures.test.shape",
+      "sources": [
+        "packages/shp-checker/src/analyzer.fixtures.test.ts"
       ]
     },
     {
@@ -269,6 +528,13 @@
       ]
     },
     {
+      "module": "shape.generated.ast.packages.shp_checker.src.behavioural.forbidden_path_test",
+      "path": "shape/generated/ast/packages/shp-checker/src/behavioural/forbidden-path.test.shape",
+      "sources": [
+        "packages/shp-checker/src/behavioural/forbidden-path.test.ts"
+      ]
+    },
+    {
       "module": "shape.generated.ast.packages.shp_checker.src.behavioural.formatter_roundtrip_test",
       "path": "shape/generated/ast/packages/shp-checker/src/behavioural/formatter-roundtrip.test.shape",
       "sources": [
@@ -308,6 +574,13 @@
       "path": "shape/generated/ast/packages/shp-checker/src/checker.context-obligations.test.shape",
       "sources": [
         "packages/shp-checker/src/checker.context-obligations.test.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.packages.shp_checker.src.checker_draft_validation_test",
+      "path": "shape/generated/ast/packages/shp-checker/src/checker.draft-validation.test.shape",
+      "sources": [
+        "packages/shp-checker/src/checker.draft-validation.test.ts"
       ]
     },
     {
@@ -353,6 +626,13 @@
       ]
     },
     {
+      "module": "shape.generated.ast.packages.shp_checker.src.checker_rule_validation_test",
+      "path": "shape/generated/ast/packages/shp-checker/src/checker.rule-validation.test.shape",
+      "sources": [
+        "packages/shp-checker/src/checker.rule-validation.test.ts"
+      ]
+    },
+    {
       "module": "shape.generated.ast.packages.shp_checker.src.checker_shape_traits_test",
       "path": "shape/generated/ast/packages/shp-checker/src/checker.shape-traits.test.shape",
       "sources": [
@@ -388,6 +668,20 @@
       ]
     },
     {
+      "module": "shape.generated.ast.packages.shp_checker.src.checker.change_planning_test",
+      "path": "shape/generated/ast/packages/shp-checker/src/checker/change-planning.test.shape",
+      "sources": [
+        "packages/shp-checker/src/checker/change-planning.test.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.packages.shp_checker.src.checker.change_planning",
+      "path": "shape/generated/ast/packages/shp-checker/src/checker/change-planning.shape",
+      "sources": [
+        "packages/shp-checker/src/checker/change-planning.ts"
+      ]
+    },
+    {
       "module": "shape.generated.ast.packages.shp_checker.src.checker.derivations",
       "path": "shape/generated/ast/packages/shp-checker/src/checker/derivations.shape",
       "sources": [
@@ -413,6 +707,34 @@
       "path": "shape/generated/ast/packages/shp-checker/src/checker/globs.shape",
       "sources": [
         "packages/shp-checker/src/checker/globs.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.packages.shp_checker.src.checker.incremental_test",
+      "path": "shape/generated/ast/packages/shp-checker/src/checker/incremental.test.shape",
+      "sources": [
+        "packages/shp-checker/src/checker/incremental.test.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.packages.shp_checker.src.checker.incremental",
+      "path": "shape/generated/ast/packages/shp-checker/src/checker/incremental.shape",
+      "sources": [
+        "packages/shp-checker/src/checker/incremental.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.packages.shp_checker.src.checker.inspection_test",
+      "path": "shape/generated/ast/packages/shp-checker/src/checker/inspection.test.shape",
+      "sources": [
+        "packages/shp-checker/src/checker/inspection.test.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.packages.shp_checker.src.checker.inspection",
+      "path": "shape/generated/ast/packages/shp-checker/src/checker/inspection.shape",
+      "sources": [
+        "packages/shp-checker/src/checker/inspection.ts"
       ]
     },
     {
@@ -563,6 +885,27 @@
       ]
     },
     {
+      "module": "shape.generated.ast.packages.shp_checker.src.critic_test",
+      "path": "shape/generated/ast/packages/shp-checker/src/critic.test.shape",
+      "sources": [
+        "packages/shp-checker/src/critic.test.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.packages.shp_checker.src.critic",
+      "path": "shape/generated/ast/packages/shp-checker/src/critic.shape",
+      "sources": [
+        "packages/shp-checker/src/critic.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.packages.shp_checker.src.editor_smoke_test",
+      "path": "shape/generated/ast/packages/shp-checker/src/editor.smoke.test.shape",
+      "sources": [
+        "packages/shp-checker/src/editor.smoke.test.ts"
+      ]
+    },
+    {
       "module": "shape.generated.ast.packages.shp_checker.src.editor_test",
       "path": "shape/generated/ast/packages/shp-checker/src/editor.test.shape",
       "sources": [
@@ -574,6 +917,20 @@
       "path": "shape/generated/ast/packages/shp-checker/src/editor.shape",
       "sources": [
         "packages/shp-checker/src/editor.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.packages.shp_checker.src.experiments.datalog_rule_engine_spike_test",
+      "path": "shape/generated/ast/packages/shp-checker/src/experiments/datalog-rule-engine-spike.test.shape",
+      "sources": [
+        "packages/shp-checker/src/experiments/datalog-rule-engine-spike.test.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.packages.shp_checker.src.experiments.datalog_rule_engine_spike",
+      "path": "shape/generated/ast/packages/shp-checker/src/experiments/datalog-rule-engine-spike.shape",
+      "sources": [
+        "packages/shp-checker/src/experiments/datalog-rule-engine-spike.ts"
       ]
     },
     {
@@ -616,6 +973,13 @@
       "path": "shape/generated/ast/packages/shp-checker/src/memory-guards.shape",
       "sources": [
         "packages/shp-checker/src/memory-guards.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.packages.shp_checker.src.module_resolution",
+      "path": "shape/generated/ast/packages/shp-checker/src/module-resolution.shape",
+      "sources": [
+        "packages/shp-checker/src/module-resolution.ts"
       ]
     },
     {
@@ -822,6 +1186,34 @@
       ]
     },
     {
+      "module": "shape.generated.ast.packages.shp_cli.src.commands.inspect.command",
+      "path": "shape/generated/ast/packages/shp-cli/src/commands/inspect/command.shape",
+      "sources": [
+        "packages/shp-cli/src/commands/inspect/command.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.packages.shp_cli.src.commands.inspect.impl",
+      "path": "shape/generated/ast/packages/shp-cli/src/commands/inspect/impl.shape",
+      "sources": [
+        "packages/shp-cli/src/commands/inspect/impl.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.packages.shp_cli.src.commands.lsp.command",
+      "path": "shape/generated/ast/packages/shp-cli/src/commands/lsp/command.shape",
+      "sources": [
+        "packages/shp-cli/src/commands/lsp/command.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.packages.shp_cli.src.commands.lsp.impl",
+      "path": "shape/generated/ast/packages/shp-cli/src/commands/lsp/impl.shape",
+      "sources": [
+        "packages/shp-cli/src/commands/lsp/impl.ts"
+      ]
+    },
+    {
       "module": "shape.generated.ast.packages.shp_cli.src.commands.generated_memory.command",
       "path": "shape/generated/ast/packages/shp-cli/src/commands/memory/command.shape",
       "sources": [
@@ -906,6 +1298,34 @@
       ]
     },
     {
+      "module": "shape.generated.ast.packages.shp_cli.src.lsp.positions_test",
+      "path": "shape/generated/ast/packages/shp-cli/src/lsp/positions.test.shape",
+      "sources": [
+        "packages/shp-cli/src/lsp/positions.test.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.packages.shp_cli.src.lsp.positions",
+      "path": "shape/generated/ast/packages/shp-cli/src/lsp/positions.shape",
+      "sources": [
+        "packages/shp-cli/src/lsp/positions.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.packages.shp_cli.src.lsp.server_test",
+      "path": "shape/generated/ast/packages/shp-cli/src/lsp/server.test.shape",
+      "sources": [
+        "packages/shp-cli/src/lsp/server.test.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.packages.shp_cli.src.lsp.server",
+      "path": "shape/generated/ast/packages/shp-cli/src/lsp/server.shape",
+      "sources": [
+        "packages/shp-cli/src/lsp/server.ts"
+      ]
+    },
+    {
       "module": "shape.generated.ast.packages.shp_cli.src.parameters",
       "path": "shape/generated/ast/packages/shp-cli/src/parameters.shape",
       "sources": [
@@ -938,6 +1358,118 @@
       "path": "shape/generated/ast/packages/shp-cli/src/version.shape",
       "sources": [
         "packages/shp-cli/src/version.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.plugins.shapelang.skills.unix_system_visualiser.assets.renderer.bootstrap",
+      "path": "shape/generated/ast/plugins/shapelang/skills/unix-system-visualiser/assets/renderer/bootstrap.shape",
+      "sources": [
+        "plugins/shapelang/skills/unix-system-visualiser/assets/renderer/bootstrap.mjs"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.plugins.shapelang.skills.unix_system_visualiser.assets.renderer.canvas",
+      "path": "shape/generated/ast/plugins/shapelang/skills/unix-system-visualiser/assets/renderer/canvas.shape",
+      "sources": [
+        "plugins/shapelang/skills/unix-system-visualiser/assets/renderer/canvas.mjs"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.plugins.shapelang.skills.unix_system_visualiser.assets.renderer.details",
+      "path": "shape/generated/ast/plugins/shapelang/skills/unix-system-visualiser/assets/renderer/details.shape",
+      "sources": [
+        "plugins/shapelang/skills/unix-system-visualiser/assets/renderer/details.mjs"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.plugins.shapelang.skills.unix_system_visualiser.assets.renderer.interactions",
+      "path": "shape/generated/ast/plugins/shapelang/skills/unix-system-visualiser/assets/renderer/interactions.shape",
+      "sources": [
+        "plugins/shapelang/skills/unix-system-visualiser/assets/renderer/interactions.mjs"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.plugins.shapelang.skills.unix_system_visualiser.assets.renderer.journey_player",
+      "path": "shape/generated/ast/plugins/shapelang/skills/unix-system-visualiser/assets/renderer/journey-player.shape",
+      "sources": [
+        "plugins/shapelang/skills/unix-system-visualiser/assets/renderer/journey-player.mjs"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.plugins.shapelang.skills.unix_system_visualiser.assets.renderer.journey_player_test",
+      "path": "shape/generated/ast/plugins/shapelang/skills/unix-system-visualiser/assets/renderer/journey-player.test.shape",
+      "sources": [
+        "plugins/shapelang/skills/unix-system-visualiser/assets/renderer/journey-player.test.mjs"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.plugins.shapelang.skills.unix_system_visualiser.assets.renderer.journeys",
+      "path": "shape/generated/ast/plugins/shapelang/skills/unix-system-visualiser/assets/renderer/journeys.shape",
+      "sources": [
+        "plugins/shapelang/skills/unix-system-visualiser/assets/renderer/journeys.mjs"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.plugins.shapelang.skills.unix_system_visualiser.lib.atlas_model",
+      "path": "shape/generated/ast/plugins/shapelang/skills/unix-system-visualiser/lib/atlas-model.shape",
+      "sources": [
+        "plugins/shapelang/skills/unix-system-visualiser/lib/atlas-model.mjs"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.plugins.shapelang.skills.unix_system_visualiser.lib.journey_model",
+      "path": "shape/generated/ast/plugins/shapelang/skills/unix-system-visualiser/lib/journey-model.shape",
+      "sources": [
+        "plugins/shapelang/skills/unix-system-visualiser/lib/journey-model.mjs"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.plugins.shapelang.skills.unix_system_visualiser.scripts.generate",
+      "path": "shape/generated/ast/plugins/shapelang/skills/unix-system-visualiser/scripts/generate.shape",
+      "sources": [
+        "plugins/shapelang/skills/unix-system-visualiser/scripts/generate.mjs"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.plugins.shapelang.skills.unix_system_visualiser.scripts.generate_test",
+      "path": "shape/generated/ast/plugins/shapelang/skills/unix-system-visualiser/scripts/generate.test.shape",
+      "sources": [
+        "plugins/shapelang/skills/unix-system-visualiser/scripts/generate.test.mjs"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.plugins.shapelang.skills.unix_system_visualiser.scripts.journey_model_test",
+      "path": "shape/generated/ast/plugins/shapelang/skills/unix-system-visualiser/scripts/journey-model.test.shape",
+      "sources": [
+        "plugins/shapelang/skills/unix-system-visualiser/scripts/journey-model.test.mjs"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.scripts.check_release_metadata_test",
+      "path": "shape/generated/ast/scripts/check-release-metadata.test.shape",
+      "sources": [
+        "scripts/check-release-metadata.test.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.scripts.check_release_metadata",
+      "path": "shape/generated/ast/scripts/check-release-metadata.shape",
+      "sources": [
+        "scripts/check-release-metadata.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.scripts.check_skills_test",
+      "path": "shape/generated/ast/scripts/check-skills.test.shape",
+      "sources": [
+        "scripts/check-skills.test.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.scripts.check_skills",
+      "path": "shape/generated/ast/scripts/check-skills.shape",
+      "sources": [
+        "scripts/check-skills.ts"
       ]
     },
     {

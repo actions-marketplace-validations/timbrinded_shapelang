@@ -14,6 +14,7 @@ import type {
   RuleDecl,
   RuleForbidEffectDecl,
   RuleForbidHypercycleDecl,
+  RuleForbidPathDecl,
   RuleForbidProvidesDecl,
   SourceRef,
   TargetKind,
@@ -42,6 +43,7 @@ import {
   isRequireContextDecl,
   isRuleForbidEffectDecl,
   isRuleForbidHypercycleDecl,
+  isRuleForbidPathDecl,
   isRuleForbidProvidesDecl,
   isRuleWhenHasDecl,
   isTraitForbidDecl,
@@ -77,7 +79,8 @@ import {
   resolveDeclName,
   resolveDeclReference,
   resolveFunctionTargetName,
-  resolveTargetName
+  resolveTargetName,
+  resolveVertexReference
 } from "../symbols.ts";
 import { normalizeShapeSourcePath, unquoteShapeString } from "../../shape-strings.ts";
 import { emitFunctionFacts } from "./facts.ts";
@@ -170,13 +173,18 @@ export function lowerTrait(trait: TraitDecl, context: LoweringContext, model: Mo
     return;
   }
 
-  const typeParams = trait.typeParams?.params.map((param) => param.name) ?? [];
+  const typeParams =
+    trait.typeParams?.params.map((param) => ({
+      name: param.name,
+      ...(param.bound === undefined ? {} : { bound: param.bound })
+    })) ?? [];
+  const typeParamNames = new Set(typeParams.map((param) => param.name));
   const finalForbids: FinalForbidPattern[] = [];
   const contextRequirements: TraitContextRequirement[] = [];
   for (const member of trait.members) {
     if (isTraitForbidDecl(member)) {
       finalForbids.push(
-        lowerForbidPattern(member, context, model, `trait ${name}`, new Set(typeParams))
+        lowerForbidPattern(member, context, model, `trait ${name}`, typeParamNames)
       );
     } else if (isRequireContextDecl(member)) {
       const memberProvenance = provenance(
@@ -600,14 +608,32 @@ export function lowerRule(rule: RuleDecl, context: LoweringContext, model: Model
     forbidEffects: [],
     forbidProvides: [],
     forbidHypercycles: [],
+    forbidPaths: [],
     provenance: provenance(context.filePath, `rule ${name}`)
   };
 
   for (const member of rule.members) {
     if (isRuleWhenHasDecl(member)) {
+      const traitResolution = resolveDeclReference(member.trait, "trait", context, model);
+      const whenProvenance = provenance(
+        context.filePath,
+        `rule ${name} when ${member.subject} has ${traitResolution.name}`
+      );
+      if (traitResolution.kind === "ambiguous") {
+        model.diagnostics.push({
+          kind: "ambiguous_name",
+          nameKind: "trait",
+          name: member.trait,
+          matches: traitResolution.matches,
+          filePath: context.filePath,
+          causedBy: [describeProvenance(whenProvenance)]
+        });
+      }
       info.whenHas.push({
         subject: member.subject,
-        trait: resolveDeclName(member.trait, "trait", context, model)
+        trait: traitResolution.name,
+        traitResolution: traitResolution.kind,
+        provenance: whenProvenance
       });
     } else if (isRuleForbidEffectDecl(member)) {
       info.forbidEffects.push(lowerRuleForbid(member, context, model, name, finalForbidSubjects));
@@ -615,6 +641,8 @@ export function lowerRule(rule: RuleDecl, context: LoweringContext, model: Model
       info.forbidProvides.push(lowerRuleForbidProvides(member, context, model, name));
     } else if (isRuleForbidHypercycleDecl(member)) {
       info.forbidHypercycles.push(lowerRuleForbidHypercycle(member, context.filePath, name));
+    } else if (isRuleForbidPathDecl(member)) {
+      info.forbidPaths.push(lowerRuleForbidPath(member, context, model, name));
     }
   }
 
@@ -833,6 +861,47 @@ export function lowerRuleForbidHypercycle(
       filePath,
       `rule ${ruleName} forbids hypercycle${member.kinds.length > 0 ? ` over ${member.kinds.join(" or ")}` : ""}`
     )
+  };
+}
+
+export function lowerRuleForbidPath(
+  member: RuleForbidPathDecl,
+  context: LoweringContext,
+  model: Model,
+  ruleName: string
+): RuleInfo["forbidPaths"][number] {
+  const source = resolveVertexReference(member.source, context, model);
+  const target = resolveVertexReference(member.target, context, model);
+  const prov = provenance(
+    context.filePath,
+    `rule ${ruleName} forbids path ${source.name} -> ${target.name} over ${member.kinds.join(" or ")}`
+  );
+
+  const reportedAmbiguousNames = new Set<string>();
+  for (const [name, resolution] of [
+    [member.source, source],
+    [member.target, target]
+  ] as const) {
+    if (resolution.kind === "ambiguous" && !reportedAmbiguousNames.has(name)) {
+      reportedAmbiguousNames.add(name);
+      model.diagnostics.push({
+        kind: "ambiguous_name",
+        nameKind: "relation_endpoint",
+        name,
+        matches: resolution.matches,
+        filePath: context.filePath,
+        causedBy: [describeProvenance(prov)]
+      });
+    }
+  }
+
+  return {
+    source: source.name,
+    sourceResolution: source.kind,
+    target: target.name,
+    targetResolution: target.kind,
+    kinds: [...member.kinds],
+    provenance: prov
   };
 }
 

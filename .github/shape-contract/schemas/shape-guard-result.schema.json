@@ -1,0 +1,73 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "summary", "findings"],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["pass", "advisory", "error"]
+    },
+    "summary": {
+      "type": "string"
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "impact",
+          "support",
+          "disposition",
+          "signal",
+          "symbol",
+          "before",
+          "after",
+          "replacement",
+          "evidence",
+          "model_context",
+          "recommended_action"
+        ],
+        "properties": {
+          "impact": {
+            "type": "string",
+            "enum": ["high", "medium", "low"]
+          },
+          "support": {
+            "type": "string",
+            "enum": ["none", "generic", "specific"]
+          },
+          "disposition": {
+            "type": "string",
+            "enum": ["suspicious", "supported", "tightening", "informational"]
+          },
+          "signal": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "before": {
+            "type": "string"
+          },
+          "after": {
+            "type": "string"
+          },
+          "replacement": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "model_context": {
+            "type": "string"
+          },
+          "recommended_action": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

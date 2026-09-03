@@ -4,6 +4,8 @@ import shape.language
 
 import shape.tooling
 
+resource ChangeEventSet
+
 resource ChangedFileList
 
 resource EffectiveModel
@@ -14,11 +16,15 @@ resource FactSet
 
 resource HumanReadableDiagnostics
 
+resource MachineReadableShapeModel
+
 resource ModuleNamespace
 
 resource NormalizedShapeReference
 
 resource PreludeMetadata
+
+resource ResolvedModuleReference
 
 resource SemanticDiagnosticSet
 
@@ -53,13 +59,31 @@ component ShapeBindings {
 }
 
 component ShapeChecker {
+  grants Append<MachineReadableShapeModel>
   grants Append<SemanticDiagnostics>
   grants Read<ChangedFileList>
   grants Read<EffectiveModel>
   grants Read<FactSet>
+  grants Read<ParsedModule>
   grants Read<PreludeMetadata>
+  fn checkLoweredShapeModel : ProtectedCheckOrder
+    source ts("packages/shp-checker/src/checker/api.ts#checkLoweredShapeModel")
+    description "Runs the shared semantic and binding pipeline over an already lowered model without changing the public full-check authority."
+    effects complete {
+      Append<SemanticDiagnostics>
+        evidence ts("packages/shp-checker/src/checker/api.ts")
+      Read<ChangedFileList>
+        evidence ts("packages/shp-checker/src/checker/api.ts")
+      Read<EffectiveModel>
+        evidence ts("packages/shp-checker/src/checker/api.ts")
+      Read<FactSet>
+        evidence ts("packages/shp-checker/src/checker/api.ts")
+      Read<PreludeMetadata>
+        evidence ts("packages/shp-checker/src/checker/api.ts")
+    }
   fn checkShapeFiles
     source ts("packages/shp-checker/src/checker/api.ts#checkShapeFiles")
+    description "Parses Shape files and classifies implicit generated-AST origins against the normalized repository root before running the authoritative full check."
     effects complete {
       Append<SemanticDiagnostics>
         evidence ts("packages/shp-checker/src/checker/api.ts")
@@ -68,6 +92,7 @@ component ShapeChecker {
     }
   fn checkShapeModules : ProtectedCheckOrder
     source ts("packages/shp-checker/src/checker/api.ts#checkShapeModules")
+    description "Runs the complete semantic and binding pipeline, classifying only effects unknown as non-fatal when draft validation is explicitly requested."
     effects complete {
       Append<SemanticDiagnostics>
         evidence ts("packages/shp-checker/src/checker/api.ts")
@@ -90,6 +115,17 @@ component ShapeChecker {
       Read<PreludeMetadata>
         evidence ts("packages/shp-checker/src/checker/query.ts")
     }
+  fn inspectShapeModules : RefactorSensitive
+    source ts("packages/shp-checker/src/checker/inspection.ts#inspectShapeModules")
+    description "Projects the canonically lowered effective model into a versioned, codepoint-sorted JSON data transfer object with qualified identities, authored or generated-AST origin, and no clock-derived fields."
+    effects complete {
+      Append<MachineReadableShapeModel>
+        evidence ts("packages/shp-checker/src/checker/inspection.ts#inspectShapeModules")
+      Read<EffectiveModel>
+        evidence ts("packages/shp-checker/src/checker/inspection.ts#inspectShapeModules")
+      Read<ParsedModule>
+        evidence ts("packages/shp-checker/src/checker/inspection.ts#inspectShapeModules")
+    }
 }
 
 component ShapeDiagnostics {
@@ -104,6 +140,7 @@ component ShapeDiagnostics {
     }
   fn formatDiagnostics : RefactorSensitive
     source ts("packages/shp-checker/src/checker/diagnostics.ts#formatDiagnostics")
+    description "Formats deterministic causal diagnostics, including collision-aware per-hop forbidden path witnesses."
     effects complete {
       Append<DiagnosticText>
         evidence ts("packages/shp-checker/src/checker/diagnostics.ts")
@@ -113,9 +150,11 @@ component ShapeDiagnostics {
 }
 
 component ShapeModelLowerer {
+  owns ChangeEventSet
   owns EffectiveModel
   owns FactSet
   owns ModuleNamespace
+  grants Append<ChangeEventSet>
   grants Append<FactSet>
   grants Append<ModuleNamespace>
   grants Append<SemanticDiagnostics>
@@ -132,6 +171,20 @@ component ShapeModelLowerer {
       Read<ParsedModule>
         evidence ts("packages/shp-checker/src/checker/symbols.ts")
     }
+  fn lowerChange : RefactorSensitive
+    source ts("packages/shp-checker/src/checker/lowering/changes.ts#lowerChange")
+    effects complete {
+      Append<ChangeEventSet>
+        evidence ts("packages/shp-checker/src/checker/change-planning.ts")
+      Append<FactSet>
+        evidence ts("packages/shp-checker/src/checker/lowering/changes.ts")
+      Append<SemanticDiagnostics>
+        evidence ts("packages/shp-checker/src/checker/lowering/changes.ts")
+      Read<ParsedModule>
+        evidence ts("packages/shp-checker/src/checker/lowering/changes.ts")
+      Update<EffectiveModel>
+        evidence ts("packages/shp-checker/src/checker/lowering/changes.ts")
+    }
   fn lowerComponent
     source ts("packages/shp-checker/src/checker/lowering/declarations.ts#lowerComponent")
     effects complete {
@@ -141,6 +194,21 @@ component ShapeModelLowerer {
         evidence ts("packages/shp-checker/src/checker/lowering/declarations.ts")
       Read<ParsedModule>
         evidence ts("packages/shp-checker/src/checker/lowering/declarations.ts")
+      Update<EffectiveModel>
+        evidence ts("packages/shp-checker/src/checker/lowering/declarations.ts")
+    }
+  fn lowerRule
+    source ts("packages/shp-checker/src/checker/lowering/declarations.ts#lowerRule")
+    description "Preserves condition provenance and resolves trait, effect, and forbidden-path endpoint references before rule validation."
+    effects complete {
+      Append<FactSet>
+        evidence ts("packages/shp-checker/src/checker/lowering/declarations.ts")
+      Append<SemanticDiagnostics>
+        evidence ts("packages/shp-checker/src/checker/lowering/declarations.ts")
+      Read<ParsedModule>
+        evidence ts("packages/shp-checker/src/checker/lowering/declarations.ts")
+      Read<PreludeMetadata>
+        evidence ts("packages/shp-checker/src/checker/symbols.ts")
       Update<EffectiveModel>
         evidence ts("packages/shp-checker/src/checker/lowering/declarations.ts")
     }
@@ -162,15 +230,51 @@ component ShapeModelLowerer {
       Update<EffectiveModel>
         evidence ts("packages/shp-checker/src/checker/lowerer.ts")
     }
+  fn lowerTrait
+    source ts("packages/shp-checker/src/checker/lowering/declarations.ts#lowerTrait")
+    description "Preserves trait parameter names and bounds so downstream rules can validate target compatibility."
+    effects complete {
+      Append<SemanticDiagnostics>
+        evidence ts("packages/shp-checker/src/checker/lowering/declarations.ts")
+      Read<ParsedModule>
+        evidence ts("packages/shp-checker/src/checker/lowering/declarations.ts")
+      Read<PreludeMetadata>
+        evidence ts("packages/shp-checker/src/checker/prelude-seed.ts")
+      Update<EffectiveModel>
+        evidence ts("packages/shp-checker/src/checker/lowering/declarations.ts")
+    }
+}
+
+component ShapeModuleResolver {
+  owns ResolvedModuleReference
+  grants Read<ModuleNamespace>
+  grants Update<ResolvedModuleReference>
+  fn resolveModuleReference
+    source ts("packages/shp-checker/src/module-resolution.ts#resolveModuleReference")
+    description "Applies the shared qualified, local, imported, ambiguous, and unknown module-reference precedence used by checker lowering and advisory authoring."
+    effects complete {
+      Read<ModuleNamespace>
+        evidence ts("packages/shp-checker/src/module-resolution.ts#resolveModuleReference")
+      Update<ResolvedModuleReference>
+        evidence ts("packages/shp-checker/src/module-resolution.ts#resolveModuleReference")
+    }
 }
 
 component ShapePreludeRegistry {
   owns PreludeMetadata
+  grants Read<PreludeMetadata>
   grants Update<PreludeMetadata>
   fn definePreludeMetadata : RefactorSensitive
-    source ts("packages/shp-checker/src/prelude.ts#PRELUDE_CONTEXT_REQUIREMENTS")
+    source ts("packages/shp-checker/src/prelude.ts")
+    description "Defines built-in traits, context requirements, and directed relation traversal metadata shared by checker and tooling."
     effects complete {
       Update<PreludeMetadata>
+        evidence ts("packages/shp-checker/src/prelude.ts")
+    }
+  fn isReevaluationRequirement
+    source ts("packages/shp-checker/src/prelude.ts#isReevaluationRequirement")
+    effects complete {
+      Read<PreludeMetadata>
         evidence ts("packages/shp-checker/src/prelude.ts")
     }
 }
@@ -179,6 +283,7 @@ component ShapeRuleEngine {
   owns SemanticDiagnostics
   owns ShapeHypergraph
   grants Append<SemanticDiagnostics>
+  grants Read<ChangeEventSet>
   grants Read<ChangedFileList>
   grants Read<EffectiveModel>
   grants Read<FactSet>
@@ -207,6 +312,17 @@ component ShapeRuleEngine {
       Read<FactSet>
         evidence ts("packages/shp-checker/src/checker/rules/relations.ts")
     }
+  fn checkForbiddenPaths
+    source ts("packages/shp-checker/src/checker/rules/relations.ts#checkForbiddenPaths")
+    description "Validates constrained path rules and appends one deterministic per-hop witness diagnostic for each matching directed path."
+    effects complete {
+      Append<SemanticDiagnostics>
+        evidence ts("packages/shp-checker/src/checker/rules/relations.ts")
+      Read<EffectiveModel>
+        evidence ts("packages/shp-checker/src/checker/rules/relations.ts")
+      Read<PreludeMetadata>
+        evidence ts("packages/shp-checker/src/checker/rules/relations.ts")
+    }
   fn checkFreshness : RefactorSensitive
     source ts("packages/shp-checker/src/checker/rules/guards.ts#checkFreshness")
     effects complete {
@@ -220,6 +336,8 @@ component ShapeRuleEngine {
     effects complete {
       Append<SemanticDiagnostics>
         evidence ts("packages/shp-checker/src/checker/rules/guards.ts")
+      Read<ChangeEventSet>
+        evidence ts("packages/shp-checker/src/checker/rules/guards.ts")
       Read<EffectiveModel>
         evidence ts("packages/shp-checker/src/checker/rules/guards.ts")
     }
@@ -231,27 +349,60 @@ component ShapeRuleEngine {
       Read<EffectiveModel>
         evidence ts("packages/shp-checker/src/checker/rules/context.ts")
     }
-  fn deriveFinalForbidsForResource : RefactorSensitive
-    source ts("packages/shp-checker/src/checker/derivations.ts#deriveFinalForbidsForResource")
+  fn checkResolvedNames
+    source ts("packages/shp-checker/src/checker/rules/names.ts#checkResolvedNames")
+    description "Rejects unresolved rule-condition traits and forbidden-path endpoints with provenance from the exact rule member."
     effects complete {
       Append<SemanticDiagnostics>
-        evidence ts("packages/shp-checker/src/checker/derivations.ts")
-      Read<FactSet>
+        evidence ts("packages/shp-checker/src/checker/rules/names.ts")
+      Read<EffectiveModel>
+        evidence ts("packages/shp-checker/src/checker/rules/names.ts")
+      Read<PreludeMetadata>
+        evidence ts("packages/shp-checker/src/checker/rules/names.ts")
+    }
+  fn checkRules
+    source ts("packages/shp-checker/src/checker/rules/declarations.ts#checkRules")
+    description "Final-effect rule conditions accept marker traits or one explicitly Resource-bound parameter and reject ambiguous generic shapes deterministically."
+    effects complete {
+      Append<SemanticDiagnostics>
+        evidence ts("packages/shp-checker/src/checker/rules/declarations.ts")
+      Read<EffectiveModel>
+        evidence ts("packages/shp-checker/src/checker/rules/declarations.ts")
+      Read<PreludeMetadata>
+        evidence ts("packages/shp-checker/src/checker/derivations.ts#resourceRuleConditionCompatibility")
+    }
+  fn deriveFinalForbidsForResource : RefactorSensitive
+    source ts("packages/shp-checker/src/checker/derivations.ts#deriveFinalForbidsForResource")
+    description "Derives final forbids from the effective model and returns them without reading lowered facts or appending diagnostics."
+    effects complete {
+      Read<EffectiveModel>
         evidence ts("packages/shp-checker/src/checker/derivations.ts")
       Read<PreludeMetadata>
         evidence ts("packages/shp-checker/src/checker/derivations.ts")
     }
   fn findHypercycle : RefactorSensitive
     source ts("packages/shp-checker/src/checker/rules/relations.ts#findHypercycle")
+    description "Uses the shared relation-kind-filtered traversal graph, partitions it into strongly connected components, and selects a deterministic shortest cycle witness."
     effects complete {
-      Append<SemanticDiagnostics>
-        evidence ts("packages/shp-checker/src/checker/rules/relations.ts")
       Read<EffectiveModel>
         evidence ts("packages/shp-checker/src/checker/rules/relations.ts")
       Read<PreludeMetadata>
         evidence ts("packages/shp-checker/src/checker/rules/relations.ts")
-      Update<ShapeHypergraph>
+    }
+  fn findShortestPath : RefactorSensitive
+    source ts("packages/shp-checker/src/checker/rules/relations.ts#findShortestPath")
+    description "Uses canonical breadth-first traversal to select the fewest-hop directed path, breaking ties by vertices, relation kinds, and relation names."
+    effects complete {
+      Read<EffectiveModel>
         evidence ts("packages/shp-checker/src/checker/rules/relations.ts")
+      Read<PreludeMetadata>
+        evidence ts("packages/shp-checker/src/checker/rules/relations.ts")
+    }
+  fn requiresReevaluation
+    source ts("packages/shp-checker/src/checker/derivations.ts#requiresReevaluation")
+    effects complete {
+      Read<PreludeMetadata>
+        evidence ts("packages/shp-checker/src/checker/derivations.ts")
     }
 }
 
@@ -292,6 +443,11 @@ relation ShapeBindingsUsesStringHelpers {
 relation ShapeCheckerProvidesConformance {
   kind provides
   connects ShapeChecker -> ShapeConformance
+}
+
+relation ShapeCheckerProvidesMachineReadableModel {
+  kind provides
+  connects ShapeChecker -> MachineReadableShapeModel
 }
 
 relation ShapeCheckerUsesBindings {
@@ -335,6 +491,11 @@ relation ShapeDiagnosticsReadsRuleOutput {
   summary "DiagnosticInput"
 }
 
+relation ShapeModelLowererProvidesChangeEvents {
+  kind provides
+  connects ShapeModelLowerer -> ChangeEventSet
+}
+
 relation ShapeModelLowererProvidesEffectiveModel {
   kind provides
   connects ShapeModelLowerer -> EffectiveShapeModel
@@ -343,6 +504,12 @@ relation ShapeModelLowererProvidesEffectiveModel {
 relation ShapeModelLowererProvidesFacts {
   kind provides
   connects ShapeModelLowerer -> ShapeFacts
+}
+
+relation ShapeModelLowererUsesModuleResolver {
+  kind calls
+  connects ShapeModelLowerer -> ShapeModuleResolver
+  summary "CanonicalNamespaceResolution"
 }
 
 relation ShapeModelLowererUsesParser {
@@ -361,6 +528,11 @@ relation ShapeModelLowererUsesStringHelpers {
   kind calls
   connects ShapeModelLowerer -> ShapeStringHelpers
   summary "SourceReferenceNormalization"
+}
+
+relation ShapeModuleResolverProvidesReference {
+  kind provides
+  connects ShapeModuleResolver -> ResolvedModuleReference
 }
 
 relation ShapePreludeRegistryProvidesMetadata {
@@ -399,6 +571,7 @@ relation ShapeStringHelpersProvideReferences {
 rule checker_contract_providers {
   forbid provides EffectiveShapeModel except ShapeModelLowerer
   forbid provides HumanReadableDiagnostics except ShapeDiagnostics
+  forbid provides MachineReadableShapeModel except ShapeChecker
   forbid provides NormalizedShapeReference except ShapeStringHelpers
   forbid provides PreludeMetadata except ShapePreludeRegistry
   forbid provides SemanticDiagnosticSet except ShapeRuleEngine
@@ -408,6 +581,23 @@ rule checker_contract_providers {
 
 rule no_runtime_dependency_cycles {
   forbid hypercycle over calls
+}
+
+memory AtomicChangePlanning : RefactorConstraint<fn ShapeModelLowerer.lowerChange> {
+  applies_to fn ShapeModelLowerer.lowerChange
+  status Explained
+  confidence High
+  summary "Each change declaration is applied to an isolated effective-model snapshot; ordered before/after target transitions produce normalized guard events, and the complete plan is committed only after every entry has been staged."
+  who {
+    owner ShapeMaintainers
+  }
+  protects {
+    shape AtomicChangePlanning
+  }
+  guards {
+    on_change require ReEvaluation<Self>
+  }
+  evidence test("packages/shp-checker/src/checker/change-planning.test.ts")
 }
 
 memory BindingDocsCouplingContract : RefactorConstraint<fn ShapeBindings.checkBindings> {
@@ -490,6 +680,22 @@ memory FinalForbidPrecedence : RefactorConstraint<fn ShapeRuleEngine.deriveFinal
   }
 }
 
+memory ForbiddenPathWitness : RefactorConstraint<fn ShapeRuleEngine.findShortestPath> {
+  applies_to fn ShapeRuleEngine.findShortestPath
+  status Explained
+  confidence High
+  summary "Forbidden path diagnostics must choose a deterministic fewest-hop directed witness and preserve relation kind, name, and provenance for every hop."
+  who {
+    owner ShapeMaintainers
+  }
+  protects {
+    shape ForbiddenPathWitness
+  }
+  guards {
+    on_change require ReEvaluation<Self>
+  }
+}
+
 memory FreshnessDeterminism : RefactorConstraint<fn ShapeRuleEngine.checkFreshness> {
   applies_to fn ShapeRuleEngine.checkFreshness
   status Explained
@@ -526,7 +732,7 @@ memory HypercycleWitness : RefactorConstraint<fn ShapeRuleEngine.findHypercycle>
   applies_to fn ShapeRuleEngine.findHypercycle
   status Explained
   confidence High
-  summary "Hypercycle diagnostics need a deterministic witness path so reviewers can understand the rejected structural relation."
+  summary "Hypercycle diagnostics need a deterministic shortest witness path so reviewers can understand the tightest rejected structural relation."
   who {
     owner ShapeMaintainers
   }
@@ -536,6 +742,24 @@ memory HypercycleWitness : RefactorConstraint<fn ShapeRuleEngine.findHypercycle>
   guards {
     on_change require ReEvaluation<Self>
   }
+}
+
+memory InspectionSchemaContract : RefactorConstraint<fn ShapeChecker.inspectShapeModules> {
+  applies_to fn ShapeChecker.inspectShapeModules
+  status Explained
+  confidence High
+  summary "The inspection DTO is explicitly versioned, uses stable module-qualified identities, preserves authored or generated-AST origin, uses codepoint ordering, normalizes files at the CLI boundary, and never embeds the current time."
+  who {
+    owner ShapeMaintainers
+  }
+  protects {
+    shape DeterministicInspection
+  }
+  guards {
+    on_change require ReEvaluation<Self>
+  }
+  evidence test("packages/shp-checker/src/checker/inspection.test.ts")
+  evidence test("packages/shp-cli/src/index.test.ts")
 }
 
 memory LoweringBeforeRules : CheckOrderRationale<fn ShapeModelLowerer.lowerShapeModules> {
@@ -618,6 +842,22 @@ memory ShapeStringLiteralContract : RefactorConstraint<fn ShapeStringHelpers.unq
   }
 }
 
+memory SharedCheckPipelineOrder : CheckOrderRationale<fn ShapeChecker.checkLoweredShapeModel> {
+  applies_to fn ShapeChecker.checkLoweredShapeModel
+  status Explained
+  confidence High
+  summary "The shared lowered-model pipeline must retain model diagnostics, semantic rules, binding checks, canonical diagnostic sorting, and optional fact output in that order."
+  who {
+    owner ShapeMaintainers
+  }
+  protects {
+    shape PhaseOrder
+  }
+  guards {
+    on_change require ReEvaluation<Self>
+  }
+}
+
 reevaluation BindingCurrentAttestationsRechecked {
   satisfies memory BindingDocsCouplingContract
   outcome Confirmed
@@ -663,6 +903,72 @@ reevaluation FinalForbidPrecedenceRechecked {
   evidence test("packages/shp-checker/src/checker.test.ts")
 }
 
+reevaluation FinalForbidRuleConditionsRechecked {
+  satisfies memory FinalForbidPrecedence
+  outcome Confirmed
+  summary "Rule-condition validation rejects unresolved or non-resource-compatible trait generics before final-forbid derivation. The derivation already consumes EffectiveModel and returns forbids; FactSet production and diagnostic appends remain in lowering and checkRules. Regression coverage preserves marker traits, conjunctive conditions, concrete and generic targets, final-forbid enforcement, and grant precedence."
+  reviewer ShapeMaintainers
+  decided_on "2026-07-26"
+  evidence md("docs-site/src/content/docs/inside-shape/rule-evaluation.md")
+  evidence md("docs-site/src/content/docs/reference/diagnostics.md")
+  evidence md("docs-site/src/content/docs/reference/language-syntax.md")
+  evidence test("packages/shp-checker/src/checker.rule-validation.test.ts")
+  evidence test("packages/shp-checker/src/checker.test.ts")
+}
+
+reevaluation ForbiddenPathCheckOrderRechecked {
+  satisfies memory CheckPipelineOrder
+  outcome Confirmed
+  summary "Forbidden path evaluation runs after effective-model lowering, name validation, relation validation, and provides checks, and before hypercycle and coverage checks."
+  reviewer ShapeMaintainers
+  decided_on "2026-07-26"
+  evidence test("packages/shp-checker/src/behavioural/forbidden-path.test.ts")
+  evidence ts("packages/shp-checker/src/checker/rules.ts")
+}
+
+reevaluation ForbiddenPathDiagnosticOutputRechecked {
+  satisfies memory DiagnosticContract
+  outcome Confirmed
+  summary "Forbidden path diagnostics retain each directed hop and its provenance, render local names when unique, and qualify only colliding cross-module vertex and relation names."
+  reviewer ShapeMaintainers
+  decided_on "2026-07-26"
+  evidence md("docs-site/src/content/docs/reference/diagnostics.md")
+  evidence test("packages/shp-checker/src/behavioural/forbidden-path.test.ts")
+}
+
+reevaluation ForbiddenPathTraversalRechecked {
+  satisfies memory ForbiddenPathWitness
+  outcome Confirmed
+  summary "Behavioral coverage proves explicit kind filtering, directionality, disconnected and cyclic graphs, canonical fewest-hop selection, declaration-order independence, ordered-relation hop provenance, qualified endpoint resolution, and exclusion of unresolved or endpoint-type-invalid relations."
+  reviewer ShapeMaintainers
+  decided_on "2026-07-26"
+  evidence md("docs-site/src/content/docs/concepts/rules-hypercycles.md")
+  evidence md("docs-site/src/content/docs/inside-shape/fact-lowering.md")
+  evidence test("packages/shp-checker/src/behavioural/forbidden-path.test.ts")
+  evidence test("packages/shp-checker/src/checker.test.ts")
+}
+
+reevaluation HypercycleSccTraversalRechecked {
+  satisfies memory HypercycleWitness
+  outcome Confirmed
+  summary "Tarjan SCC detection runs over one relation-kind-filtered local graph, and pure canonical shortest-cycle selection returns a stable reviewer-readable witness without appending diagnostics or mutating the model hypergraph."
+  reviewer ShapeMaintainers
+  decided_on "2026-07-26"
+  evidence md("docs-site/src/content/docs/concepts/rules-hypercycles.md")
+  evidence test("packages/shp-checker/src/behavioural/hypercycle-witness.test.ts")
+  evidence test("packages/shp-checker/src/checker.test.ts")
+}
+
+reevaluation HypercycleSharedTraversalRechecked {
+  satisfies memory HypercycleWitness
+  outcome Confirmed
+  summary "SCC detection keeps its canonical shortest-cycle behavior while sharing the directed traversal graph and path comparator with forbidden path evaluation."
+  reviewer ShapeMaintainers
+  decided_on "2026-07-26"
+  evidence test("packages/shp-checker/src/behavioural/forbidden-path.test.ts")
+  evidence test("packages/shp-checker/src/behavioural/hypercycle-witness.test.ts")
+}
+
 reevaluation HypercycleTraversalRechecked {
   satisfies memory HypercycleWitness
   outcome Confirmed
@@ -679,6 +985,52 @@ reevaluation LoweringFunctionRegistryRechecked {
   reviewer ShapeMaintainers
   decided_on "2026-05-28"
   evidence test("packages/shp-checker/src/checker.test.ts")
+}
+
+reevaluation PreludeEditorContextTypesRechecked {
+  satisfies memory PreludeMetadataContract
+  outcome Confirmed
+  summary "Editor completions derive context type names from the guarded prelude context registry, while exact typed context references resolve the matching rationale or memory and reevaluation targets continue to resolve by declared name."
+  reviewer ShapeMaintainers
+  decided_on "2026-07-26"
+  evidence md("docs-site/src/content/docs/inside-shape/formatter-editor-authoring.md")
+  evidence test("packages/shp-checker/src/editor.smoke.test.ts")
+  evidence test("packages/shp-checker/src/editor.test.ts")
+}
+
+reevaluation PreludeRelationTraversalRechecked {
+  satisfies memory PreludeMetadataContract
+  outcome Confirmed
+  summary "The guarded prelude source now covers the complete trait, context, and relation metadata module; relation kinds expose shared directed traversal semantics consumed consistently by hypercycle detection, forbidden path evaluation, relation validation, and editor tooling without weakening the existing trait/context contract."
+  reviewer ShapeMaintainers
+  decided_on "2026-07-26"
+  evidence test("packages/shp-checker/src/behavioural/forbidden-path.test.ts")
+  evidence test("packages/shp-checker/src/behavioural/hypercycle-witness.test.ts")
+  evidence test("packages/shp-checker/src/editor.test.ts")
+}
+
+reevaluation PreludeRuleTraitBoundsRechecked {
+  satisfies memory PreludeMetadataContract
+  outcome Confirmed
+  summary "Prelude AppendOnly retains its explicit Resource parameter bound through effective-model seeding, matching user-defined rule-condition validation. The guarded source anchor now targets PRELUDE_TRAITS because this contract change is in the trait registry; prelude context requirements are unchanged."
+  reviewer ShapeMaintainers
+  decided_on "2026-07-26"
+  evidence test("packages/shp-checker/src/checker.rule-validation.test.ts")
+}
+
+attest no_shape_change {
+  source md("docs-site/src/content/docs/reference/diagnostics.md")
+  reason "Documents per-hop forbidden path diagnostics and existing checker diagnostics modeled by ShapeRuleEngine and ShapeDiagnostics; the documentation itself does not change the architecture contract."
+}
+
+attest no_shape_change {
+  source md("docs-site/src/content/docs/reference/language-syntax.md")
+  reason "Documents the forbidden path grammar modeled by ShapeGrammar and ShapeRuleEngine; the documentation itself does not change the architecture contract."
+}
+
+attest no_shape_change {
+  source md("docs-site/src/content/docs/concepts/rules-hypercycles.md")
+  reason "Documents canonical forbidden path and hypercycle traversal modeled by ShapeRuleEngine; the documentation itself does not change the architecture contract."
 }
 
 attest no_shape_change {
@@ -702,11 +1054,6 @@ attest no_shape_change {
 }
 
 attest no_shape_change {
-  source ts("packages/shp-checker/src/checker/lowering/changes.ts")
-  reason "Change lowering was extracted from the former lowerers module without changing the ShapeModelLowerer architecture contract."
-}
-
-attest no_shape_change {
   source ts("packages/shp-checker/src/checker/lowering/context.ts")
   reason "Context-object lowering was extracted from the former lowerers module without changing the ShapeModelLowerer architecture contract."
 }
@@ -724,6 +1071,26 @@ attest no_shape_change {
 attest no_shape_change {
   source ts("packages/shp-checker/src/checker/model.ts")
   reason "Model types remain shared checker contracts; freshness date typing hardens an existing option rather than adding a new component boundary."
+}
+
+attest no_shape_change {
+  source ts("packages/shp-checker/src/experiments/datalog-rule-engine-spike.ts")
+  reason "Unexported executable comparison for issue #39; it reads public facts in tests but is not registered with or called by the production ShapeRuleEngine."
+}
+
+attest no_shape_change {
+  source ts("packages/shp-checker/src/experiments/datalog-rule-engine-spike.test.ts")
+  reason "Differential tests exercise the isolated rule-engine comparison without adding a production checker component or changing semantic rule order."
+}
+
+attest no_shape_change {
+  source md("docs-site/src/content/docs/inside-shape/rule-engine-strategy.md")
+  reason "Records the decision to retain the modeled direct ShapeRuleEngine and the criteria for reconsideration; it introduces no runtime architecture claim."
+}
+
+attest no_shape_change {
+  source md("docs-site/src/content/docs/inside-shape/rule-evaluation.md")
+  reason "Links the existing direct-rule documentation to the accepted rule-engine strategy; it does not change the modeled ShapeRuleEngine or semantic rule order."
 }
 
 attest no_shape_change {
@@ -769,4 +1136,9 @@ attest no_shape_change {
 attest no_shape_change {
   source ts("packages/shp-checker/src/targets.ts")
   reason "Shared target identity helper removes duplicate equality logic; it does not introduce a new Shape component or resource."
+}
+
+attest no_shape_change {
+  source ts("packages/shp-checker/src/checker/inspection.test.ts")
+  reason "Test-only coverage verifies the deterministic inspection schema already modeled by ShapeChecker.inspectShapeModules and InspectionSchemaContract; it adds no production architecture claim."
 }

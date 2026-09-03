@@ -18,10 +18,16 @@
     "docs:preview": "bun run --cwd docs-site preview",
     "format": "oxfmt --write . && bun run format:shape",
     "format:check": "oxfmt --check . && bun run format:shape:check",
-    "format:shape": "find . -name '*.shape' -not -path './node_modules/*' -print0 | xargs -0 bun shp fmt",
-    "format:shape:check": "find . -name '*.shape' -not -path './node_modules/*' -print0 | xargs -0 bun shp fmt --check",
+    "format:shape": "find . -name '*.shape' -not -path './node_modules/*' -not -path './.research/*' -print0 | xargs -0 bun shp fmt",
+    "format:shape:check": "find . -name '*.shape' -not -path './node_modules/*' -not -path './.research/*' -print0 | xargs -0 bun shp fmt --check",
+    "kernel:bench": "bun experiments/semantic-kernel/harness/benchmark.ts",
+    "kernel:build": "cd experiments/semantic-kernel && cargo build --locked --release && scripts/build-wasm.sh",
+    "kernel:check": "cd experiments/semantic-kernel && cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings && cargo test --locked",
+    "kernel:e2e": "bun experiments/semantic-kernel/harness/e2e.ts",
     "langium:generate": "bunx langium-cli generate",
     "lint": "oxlint --deny-warnings .",
+    "release:metadata": "bun scripts/check-release-metadata.ts",
+    "skills:check": "bun scripts/check-skills.ts",
     "shape:check": "bun shp check",
     "shape:ci": "bun run ast:check && bun run format:shape:check && bun shp check --changed-files changed.txt && bun shp obligations && bun shp memory",
     "shape:coverage": "bun shp coverage --changed-files changed.txt",
@@ -35,5 +41,6 @@
     "langium-cli": "^4.2.1",
     "oxfmt": "^0.51.0",
     "oxlint": "^1.66.0"
-  }
+  },
+  "packageManager": "bun@1.3.14"
 }

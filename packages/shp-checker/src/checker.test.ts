@@ -157,14 +157,14 @@ describe("Shape checker", () => {
 
       component AuditStore {
         fn appendEvent
-          source ts("src/audit/store.ts:8-14")
+          source ts("src/audit/store.ts#AuditStore.appendEvent")
           effects unknown
       }
 
       effect candidate AppendEventCandidate {
         fn AuditStore.appendEvent
         effect Append<AuditEvent>
-        source ts("src/audit/store.ts:8-14")
+        source ts("src/audit/store.ts#AuditStore.appendEvent")
         confidence low
         pin AuditStoreAppendEventAstAnchor fingerprint ast.semantic_subtree_v1("sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
       }
@@ -209,10 +209,14 @@ describe("Shape checker", () => {
     ).toBe(false);
     expect(explicitOrigin.facts?.some((fact) => fact.kind === "shape_update_for")).toBe(false);
 
-    const checkedFile = await checkShapeFiles(
-      [resolve(repoRoot, "shape/generated/ast/fixtures/source/audit_store.shape")],
-      { includeFacts: true }
+    const generatedShapePath = resolve(
+      repoRoot,
+      "shape/generated/ast/fixtures/source/audit_store.shape"
     );
+    const checkedFile = await checkShapeFiles([generatedShapePath], {
+      includeFacts: true,
+      repoRoot
+    });
     expect(checkedFile.exitCode).toBe(0);
     expect(checkedFile.facts).toContainEqual(
       expect.objectContaining({
@@ -227,6 +231,15 @@ describe("Shape checker", () => {
       })
     );
     expect(checkedFile.facts?.some((fact) => fact.kind === "shape_update_for")).toBe(false);
+
+    const checkedOutsideRoot = await checkShapeFiles([generatedShapePath], {
+      includeFacts: true,
+      repoRoot: resolve(repoRoot, "fixtures")
+    });
+    expect(checkedOutsideRoot.diagnostics).toContainEqual(
+      expect.objectContaining({ kind: "unknown_effects" })
+    );
+    expect(checkedOutsideRoot.facts?.some((fact) => fact.kind === "shape_update_for")).toBe(true);
   });
 
   test("rejects duplicate and missing candidate effect fields", () => {
@@ -343,7 +356,7 @@ describe("Shape checker", () => {
     expect(output).toContain("HardDelete<AuditEvent>");
     expect(output).toContain("AuditEvent has trait AppendOnly");
     expect(output).toContain("AppendOnly forbids final HardDelete<AuditEvent>");
-    expect(output).toContain('evidence: ts("src/audit/purge.ts:12-16")');
+    expect(output).toContain('evidence: ts("src/audit/purge.ts#purgeOldEvents")');
   });
 
   test("uses explicit trait final forbid declarations", () => {
@@ -564,7 +577,7 @@ describe("Shape checker", () => {
           source ts("src/audit/purge.ts#purgeOldEvents")
           effects complete {
             HardDelete<AuditEvent>
-              evidence ts("src/audit/purge.ts:12-16")
+              evidence ts("src/audit/purge.ts#purgeOldEvents")
           }
       }
     `);
@@ -1060,7 +1073,7 @@ describe("Shape checker", () => {
           source ts("src/audit/store.ts#appendEvent")
           effects complete {
             Append<AuditEvent>
-              evidence ts("src/audit/store.ts:8-14")
+              evidence ts("src/audit/store.ts#appendEvent")
           }
       }
     `);
@@ -1098,7 +1111,7 @@ describe("Shape checker", () => {
           source ts("src/audit/store.ts#appendEvent")
           effects complete {
             Append<AuditEvent>
-              evidence ts("src/audit/store.ts:8-14")
+              evidence ts("src/audit/store.ts#appendEvent")
           }
       }
 
@@ -1154,7 +1167,7 @@ describe("Shape checker", () => {
           source ts("src/audit/store.ts#appendEvent")
           effects complete {
             Append<AuditEvent>
-              evidence ts("src/audit/store.ts:8-14")
+              evidence ts("src/audit/store.ts#appendEvent")
           }
       }
     `);
@@ -1349,6 +1362,26 @@ describe("Shape checker", () => {
     expect(result.exitCode).toBe(1);
     expect(output).toContain("forbidden hypercycle");
     expect(output).toContain("coordinated_call AuditWritePath");
+  });
+
+  test("rejects forbidden_path fixture with a per-hop witness", async () => {
+    const result = await checkShapeFiles([
+      resolve(repoRoot, "fixtures/fail/forbidden_path/deps.shape")
+    ]);
+    const output = formatDiagnostics(result);
+    expect(result.exitCode).toBe(1);
+    expect(output).toContain("error: forbidden path");
+    expect(output).toContain("calls GatewayCallsPolicy: Gateway -> PolicyService");
+    expect(output).toContain("provides PolicyProvidesSecret: PolicyService -> SecretStore");
+    expect(output).toContain("witness: Gateway -> PolicyService -> SecretStore");
+  });
+
+  test("passes forbidden_path_absent fixture", async () => {
+    const result = await checkShapeFiles([
+      resolve(repoRoot, "fixtures/pass/forbidden_path_absent/deps.shape")
+    ]);
+    expect(result.exitCode).toBe(0);
+    expect(result.diagnostics).toEqual([]);
   });
 
   test("rejects relation_unknown_endpoint fixture", async () => {

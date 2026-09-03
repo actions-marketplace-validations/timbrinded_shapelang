@@ -1,0 +1,657 @@
+module shape.generated.ast.github.scripts.run_claude_skill
+
+trait GeneratedAstAnchor {
+}
+
+trait GeneratedCandidate {
+}
+
+resource RunClaudeSkillModuleAuthoredCoverageFromShapeSourceAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#authoredCoverageFromShapeSource")
+  fingerprint ast.semantic_subtree_v1("sha256:f338a92f7417106c59e846ed4e03752f65330e5d1520e1cde5ea3ba6068fd81f")
+}
+
+resource RunClaudeSkillModuleBuildClaudeArgsAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#buildClaudeArgs")
+  fingerprint ast.semantic_subtree_v1("sha256:3ef1a71aee878c793ed02e03ee00fff547cc54694e5170e8ecc965995a0bbab8")
+}
+
+resource RunClaudeSkillModuleBuildGuardPromptAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#buildGuardPrompt")
+  fingerprint ast.semantic_subtree_v1("sha256:96be7b43d866bae630a5b7f0f1f5c867e2c21be11a242c50ec8fa58ba5364a45")
+}
+
+resource RunClaudeSkillModuleBuildIndexPromptAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#buildIndexPrompt")
+  fingerprint ast.semantic_subtree_v1("sha256:2e1193d7ef69729c22b0078b90c9968f20f493d882013c27a533ef6c8a0b2d54")
+}
+
+resource RunClaudeSkillModuleBuildReviewPromptAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#buildReviewPrompt")
+  fingerprint ast.semantic_subtree_v1("sha256:3cf741f6d80198c6bdf2a1c44df9355fc9b079e9e6a74b55ebcedf6c1b02d118")
+}
+
+resource RunClaudeSkillModuleBuildSkillsReleasePromptAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#buildSkillsReleasePrompt")
+  fingerprint ast.semantic_subtree_v1("sha256:eb39e0a28aa88cea68b86cd8d2bcce4643c9f43c78bbd051f71b11dfd5e85ccd")
+}
+
+resource RunClaudeSkillModuleChangedAuthoredShapeFilesAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#changedAuthoredShapeFiles")
+  fingerprint ast.semantic_subtree_v1("sha256:46eb14c0662bf4283f25e49784ebf58b10ed8c8659ecff39c7ab5bac9f61b793")
+}
+
+resource RunClaudeSkillModuleClaudeMaxTurnsAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#claudeMaxTurns")
+  fingerprint ast.semantic_subtree_v1("sha256:ab48192cf6c7536675d6ad864b21e1acce73647b8fe72ef0a7a4bd33cb7abd1f")
+}
+
+resource RunClaudeSkillModuleClaudeModelAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#claudeModel")
+  fingerprint ast.semantic_subtree_v1("sha256:809ac5771258cbe05dc2054abb6b181d556f4b38301ae920b31853fd3bd60593")
+}
+
+resource RunClaudeSkillModuleCollectAuthoredCoverageAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#collectAuthoredCoverage")
+  fingerprint ast.semantic_subtree_v1("sha256:674edcfb686fdc8fc49fcd168c12180ce8964434d4808df98c65968f02a73b9f")
+}
+
+resource RunClaudeSkillModuleDefaultRunGitDiffAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#defaultRunGitDiff")
+  fingerprint ast.semantic_subtree_v1("sha256:69da8fb4418fffd969251d8c98b903c64ac3120f4bea360bc69999a694e250a7")
+}
+
+resource RunClaudeSkillModuleExtractValidResultAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#extractValidResult")
+  fingerprint ast.semantic_subtree_v1("sha256:d5cb51f5c9c13866e341dcb79a59615ffdc2f0609f8409b1cbad6382732a9f16")
+}
+
+resource RunClaudeSkillModuleGlobToRegExpAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#globToRegExp")
+  fingerprint ast.semantic_subtree_v1("sha256:5efd1489ac83bb89cbee46c207a76efeef2a721839cebf54f4958a6f6f2e8740")
+}
+
+resource RunClaudeSkillModuleGuardBaseRefAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#guardBaseRef")
+  fingerprint ast.semantic_subtree_v1("sha256:ea2e722273455f9ae9596e15cb666e0eb0e64a82ee60e2261be771271a4c8b50")
+}
+
+resource RunClaudeSkillModuleGuardFailureMessageAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#guardFailureMessage")
+  fingerprint ast.semantic_subtree_v1("sha256:0f122ecb01a26c38c23df7d113c8799f053b90c1c0e68ce7ae0cbce6eb5ce589")
+}
+
+resource RunClaudeSkillModuleGuardPrefilterAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#guardPrefilter")
+  fingerprint ast.semantic_subtree_v1("sha256:f40b1df67b6abc1b6f837ed586d1a6ef2f1e102f2802e3f46a8c635248c270f7")
+}
+
+resource RunClaudeSkillModuleIndexFailureMessageAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#indexFailureMessage")
+  fingerprint ast.semantic_subtree_v1("sha256:d58fd7d041dba6e62309590846498813f01ed75809c137f8499c4a94e8d6168f")
+}
+
+resource RunClaudeSkillModuleIndexPrefilterAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#indexPrefilter")
+  fingerprint ast.semantic_subtree_v1("sha256:96286a4ab54adb2d5b80c67dde141771554bb7c2b1d1ab9e9b9f37e50ffa1896")
+}
+
+resource RunClaudeSkillModuleIsAuditableSourceFileAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#isAuditableSourceFile")
+  fingerprint ast.semantic_subtree_v1("sha256:9d92e6076fa966173c06cc3c1fcb1c5fa3ee0741e8f7774f52ba03c558b225a1")
+}
+
+resource RunClaudeSkillModuleIsMainModuleAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#isMainModule")
+  fingerprint ast.semantic_subtree_v1("sha256:a7630a5e5fbe44b11a467fb490a2c52019708e3bbc0e6d3476897795228c2a3f")
+}
+
+resource RunClaudeSkillModuleIsRecordAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#isRecord")
+  fingerprint ast.semantic_subtree_v1("sha256:d0f7fd3a692bf4a35d70b350c9bf48f5a2a1d6f7622e8052066e1f31c4a2508a")
+}
+
+resource RunClaudeSkillModuleJsonObjectCandidatesAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#jsonObjectCandidates")
+  fingerprint ast.semantic_subtree_v1("sha256:82c8ea1e0deb582a4b726dc59a36035816e4ba87df10d498201ac1b75ef08c18")
+}
+
+resource RunClaudeSkillModuleMainAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#main")
+  fingerprint ast.semantic_subtree_v1("sha256:30ecc136d65172c65cfc64becf80a119d86382d6e0cf852cb2b37dc5995fb254")
+}
+
+resource RunClaudeSkillModuleNormalizeReleaseEvidenceAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#normalizeReleaseEvidence")
+  fingerprint ast.semantic_subtree_v1("sha256:54d026c8b25e28052eaa1d56dd8bde6372a07a4ab252b3b86087301dff7140cb")
+}
+
+resource RunClaudeSkillModulePrefilterOutputsAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#prefilterOutputs")
+  fingerprint ast.semantic_subtree_v1("sha256:692b050fc1f1436bc4d81a8601073aa0cd989c2ce0cf0a7e84fd072b7364c749")
+}
+
+resource RunClaudeSkillModuleRenderGuardSummaryAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#renderGuardSummary")
+  fingerprint ast.semantic_subtree_v1("sha256:acc16fa9ed1f1fbcd4b75ebd810377e221d0d089352f515c0ec45d83ec2c081d")
+}
+
+resource RunClaudeSkillModuleRenderIndexSummaryAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#renderIndexSummary")
+  fingerprint ast.semantic_subtree_v1("sha256:fec75fedc3192723d029414cdc5468fb6e1474744000fd587378ac8a048b7ad5")
+}
+
+resource RunClaudeSkillModuleRenderReviewSummaryAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#renderReviewSummary")
+  fingerprint ast.semantic_subtree_v1("sha256:9daa7b891df0518162c34ecfe3b163b3a9e3ce399a796e03f3c1e6aefab9d981")
+}
+
+resource RunClaudeSkillModuleRenderSkillsReleaseSummaryAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#renderSkillsReleaseSummary")
+  fingerprint ast.semantic_subtree_v1("sha256:e2d0cdab94b3d5bbea8d6e39d45cffdde1a9d52c05b93265482b2ae61170b2f1")
+}
+
+resource RunClaudeSkillModuleRequireSkillAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#requireSkill")
+  fingerprint ast.semantic_subtree_v1("sha256:83fe7c2a60f9f0be7a326d6f71e376516affd304f9482f218a3ca6f0de29374e")
+}
+
+resource RunClaudeSkillModuleResolveGateResultAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#resolveGateResult")
+  fingerprint ast.semantic_subtree_v1("sha256:29f6c4c523142f5b7dfcc8c31969b36ffcf56ebf513d014984cf213ac5f40dd6")
+}
+
+resource RunClaudeSkillModuleResultTextFromExecutionFileAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#resultTextFromExecutionFile")
+  fingerprint ast.semantic_subtree_v1("sha256:97767b2980f558402b130258cc271fce77b902472c31238ae7cc4cd778f57f3e")
+}
+
+resource RunClaudeSkillModuleReviewFailureMessageAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#reviewFailureMessage")
+  fingerprint ast.semantic_subtree_v1("sha256:17d3ccaf5881bad40eda2dd089b73f2b8c0463c996194bbc3aefe9275a208081")
+}
+
+resource RunClaudeSkillModuleRunGateAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#runGate")
+  fingerprint ast.semantic_subtree_v1("sha256:e29c9976c816ca82c574a607c48cb81177702aefddfb23fd2ea7042e8a88dadd")
+}
+
+resource RunClaudeSkillModuleRunPrefilterAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#runPrefilter")
+  fingerprint ast.semantic_subtree_v1("sha256:c58fa46e7544afd0c06eeb16bf16a296a41e49462f0052f9bced3be9abe91538")
+}
+
+resource RunClaudeSkillModuleSchemaValidationErrorsAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#schemaValidationErrors")
+  fingerprint ast.semantic_subtree_v1("sha256:00c0483553cce8664d87cd07c0907f1be83bd23492710abfe2eb0c4466d28a64")
+}
+
+resource RunClaudeSkillModuleSerializeGitHubOutputsAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#serializeGitHubOutputs")
+  fingerprint ast.semantic_subtree_v1("sha256:40d589095fcf405aa68cc5a6790cf903250e05375792890acee4f6741286fbc3")
+}
+
+resource RunClaudeSkillModuleShellSingleQuoteAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#shellSingleQuote")
+  fingerprint ast.semantic_subtree_v1("sha256:caa360d38a155a0208ae501c182a25f36387cbce39dbf95ca90e8b7aab567920")
+}
+
+resource RunClaudeSkillModuleSkillsReleaseFailureMessageAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#skillsReleaseFailureMessage")
+  fingerprint ast.semantic_subtree_v1("sha256:3714a53bd5a4e768f2ee7077f8851ead3d78742beb1a10422d2358ef79194bc3")
+}
+
+resource RunClaudeSkillModuleUncoveredChangedFilesAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor(".github/scripts/run-claude-skill.mjs#uncoveredChangedFiles")
+  fingerprint ast.semantic_subtree_v1("sha256:d6c22002aa880ae19b696518a9d7c607c90d2b26588ded910a79192204808b36")
+}
+
+component RunClaudeSkillModule : GeneratedCandidate {
+  fn authoredCoverageFromShapeSource
+    source js(".github/scripts/run-claude-skill.mjs#authoredCoverageFromShapeSource")
+    effects unknown
+  fn buildClaudeArgs
+    source js(".github/scripts/run-claude-skill.mjs#buildClaudeArgs")
+    effects unknown
+  fn buildGuardPrompt
+    source js(".github/scripts/run-claude-skill.mjs#buildGuardPrompt")
+    effects unknown
+  fn buildIndexPrompt
+    source js(".github/scripts/run-claude-skill.mjs#buildIndexPrompt")
+    effects unknown
+  fn buildReviewPrompt
+    source js(".github/scripts/run-claude-skill.mjs#buildReviewPrompt")
+    effects unknown
+  fn buildSkillsReleasePrompt
+    source js(".github/scripts/run-claude-skill.mjs#buildSkillsReleasePrompt")
+    effects unknown
+  fn changedAuthoredShapeFiles
+    source js(".github/scripts/run-claude-skill.mjs#changedAuthoredShapeFiles")
+    effects unknown
+  fn claudeMaxTurns
+    source js(".github/scripts/run-claude-skill.mjs#claudeMaxTurns")
+    effects unknown
+  fn claudeModel
+    source js(".github/scripts/run-claude-skill.mjs#claudeModel")
+    effects unknown
+  fn collectAuthoredCoverage
+    source js(".github/scripts/run-claude-skill.mjs#collectAuthoredCoverage")
+    effects unknown
+  fn defaultRunGitDiff
+    source js(".github/scripts/run-claude-skill.mjs#defaultRunGitDiff")
+    effects unknown
+  fn extractValidResult
+    source js(".github/scripts/run-claude-skill.mjs#extractValidResult")
+    effects unknown
+  fn globToRegExp
+    source js(".github/scripts/run-claude-skill.mjs#globToRegExp")
+    effects unknown
+  fn guardBaseRef
+    source js(".github/scripts/run-claude-skill.mjs#guardBaseRef")
+    effects unknown
+  fn guardFailureMessage
+    source js(".github/scripts/run-claude-skill.mjs#guardFailureMessage")
+    effects unknown
+  fn guardPrefilter
+    source js(".github/scripts/run-claude-skill.mjs#guardPrefilter")
+    effects unknown
+  fn indexFailureMessage
+    source js(".github/scripts/run-claude-skill.mjs#indexFailureMessage")
+    effects unknown
+  fn indexPrefilter
+    source js(".github/scripts/run-claude-skill.mjs#indexPrefilter")
+    effects unknown
+  fn isAuditableSourceFile
+    source js(".github/scripts/run-claude-skill.mjs#isAuditableSourceFile")
+    effects unknown
+  fn isMainModule
+    source js(".github/scripts/run-claude-skill.mjs#isMainModule")
+    effects unknown
+  fn isRecord
+    source js(".github/scripts/run-claude-skill.mjs#isRecord")
+    effects unknown
+  fn jsonObjectCandidates
+    source js(".github/scripts/run-claude-skill.mjs#jsonObjectCandidates")
+    effects unknown
+  fn main
+    source js(".github/scripts/run-claude-skill.mjs#main")
+    effects unknown
+  fn normalizeReleaseEvidence
+    source js(".github/scripts/run-claude-skill.mjs#normalizeReleaseEvidence")
+    effects unknown
+  fn prefilterOutputs
+    source js(".github/scripts/run-claude-skill.mjs#prefilterOutputs")
+    effects unknown
+  fn renderGuardSummary
+    source js(".github/scripts/run-claude-skill.mjs#renderGuardSummary")
+    effects unknown
+  fn renderIndexSummary
+    source js(".github/scripts/run-claude-skill.mjs#renderIndexSummary")
+    effects unknown
+  fn renderReviewSummary
+    source js(".github/scripts/run-claude-skill.mjs#renderReviewSummary")
+    effects unknown
+  fn renderSkillsReleaseSummary
+    source js(".github/scripts/run-claude-skill.mjs#renderSkillsReleaseSummary")
+    effects unknown
+  fn requireSkill
+    source js(".github/scripts/run-claude-skill.mjs#requireSkill")
+    effects unknown
+  fn resolveGateResult
+    source js(".github/scripts/run-claude-skill.mjs#resolveGateResult")
+    effects unknown
+  fn resultTextFromExecutionFile
+    source js(".github/scripts/run-claude-skill.mjs#resultTextFromExecutionFile")
+    effects unknown
+  fn reviewFailureMessage
+    source js(".github/scripts/run-claude-skill.mjs#reviewFailureMessage")
+    effects unknown
+  fn runGate
+    source js(".github/scripts/run-claude-skill.mjs#runGate")
+    effects unknown
+  fn runPrefilter
+    source js(".github/scripts/run-claude-skill.mjs#runPrefilter")
+    effects unknown
+  fn schemaValidationErrors
+    source js(".github/scripts/run-claude-skill.mjs#schemaValidationErrors")
+    effects unknown
+  fn serializeGitHubOutputs
+    source js(".github/scripts/run-claude-skill.mjs#serializeGitHubOutputs")
+    effects unknown
+  fn shellSingleQuote
+    source js(".github/scripts/run-claude-skill.mjs#shellSingleQuote")
+    effects unknown
+  fn skillsReleaseFailureMessage
+    source js(".github/scripts/run-claude-skill.mjs#skillsReleaseFailureMessage")
+    effects unknown
+  fn uncoveredChangedFiles
+    source js(".github/scripts/run-claude-skill.mjs#uncoveredChangedFiles")
+    effects unknown
+}
+
+relation RunClaudeSkillModuleAuthoredCoverageFromShapeSourceGeneratedFromRunClaudeSkillModuleAuthoredCoverageFromShapeSourceAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleAuthoredCoverageFromShapeSourceAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleAuthoredCoverageFromShapeSourceAstAnchor as syntax }
+  expects RunClaudeSkillModuleAuthoredCoverageFromShapeSourceAstAnchor fingerprint ast.semantic_subtree_v1("sha256:f338a92f7417106c59e846ed4e03752f65330e5d1520e1cde5ea3ba6068fd81f")
+  summary "fn RunClaudeSkillModule.authoredCoverageFromShapeSource generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#authoredCoverageFromShapeSource."
+}
+
+relation RunClaudeSkillModuleBuildClaudeArgsGeneratedFromRunClaudeSkillModuleBuildClaudeArgsAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleBuildClaudeArgsAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleBuildClaudeArgsAstAnchor as syntax }
+  expects RunClaudeSkillModuleBuildClaudeArgsAstAnchor fingerprint ast.semantic_subtree_v1("sha256:3ef1a71aee878c793ed02e03ee00fff547cc54694e5170e8ecc965995a0bbab8")
+  summary "fn RunClaudeSkillModule.buildClaudeArgs generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#buildClaudeArgs."
+}
+
+relation RunClaudeSkillModuleBuildGuardPromptGeneratedFromRunClaudeSkillModuleBuildGuardPromptAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleBuildGuardPromptAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleBuildGuardPromptAstAnchor as syntax }
+  expects RunClaudeSkillModuleBuildGuardPromptAstAnchor fingerprint ast.semantic_subtree_v1("sha256:96be7b43d866bae630a5b7f0f1f5c867e2c21be11a242c50ec8fa58ba5364a45")
+  summary "fn RunClaudeSkillModule.buildGuardPrompt generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#buildGuardPrompt."
+}
+
+relation RunClaudeSkillModuleBuildIndexPromptGeneratedFromRunClaudeSkillModuleBuildIndexPromptAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleBuildIndexPromptAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleBuildIndexPromptAstAnchor as syntax }
+  expects RunClaudeSkillModuleBuildIndexPromptAstAnchor fingerprint ast.semantic_subtree_v1("sha256:2e1193d7ef69729c22b0078b90c9968f20f493d882013c27a533ef6c8a0b2d54")
+  summary "fn RunClaudeSkillModule.buildIndexPrompt generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#buildIndexPrompt."
+}
+
+relation RunClaudeSkillModuleBuildReviewPromptGeneratedFromRunClaudeSkillModuleBuildReviewPromptAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleBuildReviewPromptAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleBuildReviewPromptAstAnchor as syntax }
+  expects RunClaudeSkillModuleBuildReviewPromptAstAnchor fingerprint ast.semantic_subtree_v1("sha256:3cf741f6d80198c6bdf2a1c44df9355fc9b079e9e6a74b55ebcedf6c1b02d118")
+  summary "fn RunClaudeSkillModule.buildReviewPrompt generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#buildReviewPrompt."
+}
+
+relation RunClaudeSkillModuleBuildSkillsReleasePromptGeneratedFromRunClaudeSkillModuleBuildSkillsReleasePromptAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleBuildSkillsReleasePromptAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleBuildSkillsReleasePromptAstAnchor as syntax }
+  expects RunClaudeSkillModuleBuildSkillsReleasePromptAstAnchor fingerprint ast.semantic_subtree_v1("sha256:eb39e0a28aa88cea68b86cd8d2bcce4643c9f43c78bbd051f71b11dfd5e85ccd")
+  summary "fn RunClaudeSkillModule.buildSkillsReleasePrompt generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#buildSkillsReleasePrompt."
+}
+
+relation RunClaudeSkillModuleChangedAuthoredShapeFilesGeneratedFromRunClaudeSkillModuleChangedAuthoredShapeFilesAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleChangedAuthoredShapeFilesAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleChangedAuthoredShapeFilesAstAnchor as syntax }
+  expects RunClaudeSkillModuleChangedAuthoredShapeFilesAstAnchor fingerprint ast.semantic_subtree_v1("sha256:46eb14c0662bf4283f25e49784ebf58b10ed8c8659ecff39c7ab5bac9f61b793")
+  summary "fn RunClaudeSkillModule.changedAuthoredShapeFiles generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#changedAuthoredShapeFiles."
+}
+
+relation RunClaudeSkillModuleClaudeMaxTurnsGeneratedFromRunClaudeSkillModuleClaudeMaxTurnsAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleClaudeMaxTurnsAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleClaudeMaxTurnsAstAnchor as syntax }
+  expects RunClaudeSkillModuleClaudeMaxTurnsAstAnchor fingerprint ast.semantic_subtree_v1("sha256:ab48192cf6c7536675d6ad864b21e1acce73647b8fe72ef0a7a4bd33cb7abd1f")
+  summary "fn RunClaudeSkillModule.claudeMaxTurns generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#claudeMaxTurns."
+}
+
+relation RunClaudeSkillModuleClaudeModelGeneratedFromRunClaudeSkillModuleClaudeModelAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleClaudeModelAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleClaudeModelAstAnchor as syntax }
+  expects RunClaudeSkillModuleClaudeModelAstAnchor fingerprint ast.semantic_subtree_v1("sha256:809ac5771258cbe05dc2054abb6b181d556f4b38301ae920b31853fd3bd60593")
+  summary "fn RunClaudeSkillModule.claudeModel generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#claudeModel."
+}
+
+relation RunClaudeSkillModuleCollectAuthoredCoverageGeneratedFromRunClaudeSkillModuleCollectAuthoredCoverageAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleCollectAuthoredCoverageAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleCollectAuthoredCoverageAstAnchor as syntax }
+  expects RunClaudeSkillModuleCollectAuthoredCoverageAstAnchor fingerprint ast.semantic_subtree_v1("sha256:674edcfb686fdc8fc49fcd168c12180ce8964434d4808df98c65968f02a73b9f")
+  summary "fn RunClaudeSkillModule.collectAuthoredCoverage generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#collectAuthoredCoverage."
+}
+
+relation RunClaudeSkillModuleDefaultRunGitDiffGeneratedFromRunClaudeSkillModuleDefaultRunGitDiffAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleDefaultRunGitDiffAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleDefaultRunGitDiffAstAnchor as syntax }
+  expects RunClaudeSkillModuleDefaultRunGitDiffAstAnchor fingerprint ast.semantic_subtree_v1("sha256:69da8fb4418fffd969251d8c98b903c64ac3120f4bea360bc69999a694e250a7")
+  summary "fn RunClaudeSkillModule.defaultRunGitDiff generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#defaultRunGitDiff."
+}
+
+relation RunClaudeSkillModuleExtractValidResultGeneratedFromRunClaudeSkillModuleExtractValidResultAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleExtractValidResultAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleExtractValidResultAstAnchor as syntax }
+  expects RunClaudeSkillModuleExtractValidResultAstAnchor fingerprint ast.semantic_subtree_v1("sha256:d5cb51f5c9c13866e341dcb79a59615ffdc2f0609f8409b1cbad6382732a9f16")
+  summary "fn RunClaudeSkillModule.extractValidResult generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#extractValidResult."
+}
+
+relation RunClaudeSkillModuleGlobToRegExpGeneratedFromRunClaudeSkillModuleGlobToRegExpAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleGlobToRegExpAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleGlobToRegExpAstAnchor as syntax }
+  expects RunClaudeSkillModuleGlobToRegExpAstAnchor fingerprint ast.semantic_subtree_v1("sha256:5efd1489ac83bb89cbee46c207a76efeef2a721839cebf54f4958a6f6f2e8740")
+  summary "fn RunClaudeSkillModule.globToRegExp generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#globToRegExp."
+}
+
+relation RunClaudeSkillModuleGuardBaseRefGeneratedFromRunClaudeSkillModuleGuardBaseRefAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleGuardBaseRefAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleGuardBaseRefAstAnchor as syntax }
+  expects RunClaudeSkillModuleGuardBaseRefAstAnchor fingerprint ast.semantic_subtree_v1("sha256:ea2e722273455f9ae9596e15cb666e0eb0e64a82ee60e2261be771271a4c8b50")
+  summary "fn RunClaudeSkillModule.guardBaseRef generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#guardBaseRef."
+}
+
+relation RunClaudeSkillModuleGuardFailureMessageGeneratedFromRunClaudeSkillModuleGuardFailureMessageAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleGuardFailureMessageAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleGuardFailureMessageAstAnchor as syntax }
+  expects RunClaudeSkillModuleGuardFailureMessageAstAnchor fingerprint ast.semantic_subtree_v1("sha256:0f122ecb01a26c38c23df7d113c8799f053b90c1c0e68ce7ae0cbce6eb5ce589")
+  summary "fn RunClaudeSkillModule.guardFailureMessage generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#guardFailureMessage."
+}
+
+relation RunClaudeSkillModuleGuardPrefilterGeneratedFromRunClaudeSkillModuleGuardPrefilterAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleGuardPrefilterAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleGuardPrefilterAstAnchor as syntax }
+  expects RunClaudeSkillModuleGuardPrefilterAstAnchor fingerprint ast.semantic_subtree_v1("sha256:f40b1df67b6abc1b6f837ed586d1a6ef2f1e102f2802e3f46a8c635248c270f7")
+  summary "fn RunClaudeSkillModule.guardPrefilter generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#guardPrefilter."
+}
+
+relation RunClaudeSkillModuleIndexFailureMessageGeneratedFromRunClaudeSkillModuleIndexFailureMessageAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleIndexFailureMessageAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleIndexFailureMessageAstAnchor as syntax }
+  expects RunClaudeSkillModuleIndexFailureMessageAstAnchor fingerprint ast.semantic_subtree_v1("sha256:d58fd7d041dba6e62309590846498813f01ed75809c137f8499c4a94e8d6168f")
+  summary "fn RunClaudeSkillModule.indexFailureMessage generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#indexFailureMessage."
+}
+
+relation RunClaudeSkillModuleIndexPrefilterGeneratedFromRunClaudeSkillModuleIndexPrefilterAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleIndexPrefilterAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleIndexPrefilterAstAnchor as syntax }
+  expects RunClaudeSkillModuleIndexPrefilterAstAnchor fingerprint ast.semantic_subtree_v1("sha256:96286a4ab54adb2d5b80c67dde141771554bb7c2b1d1ab9e9b9f37e50ffa1896")
+  summary "fn RunClaudeSkillModule.indexPrefilter generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#indexPrefilter."
+}
+
+relation RunClaudeSkillModuleIsAuditableSourceFileGeneratedFromRunClaudeSkillModuleIsAuditableSourceFileAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleIsAuditableSourceFileAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleIsAuditableSourceFileAstAnchor as syntax }
+  expects RunClaudeSkillModuleIsAuditableSourceFileAstAnchor fingerprint ast.semantic_subtree_v1("sha256:9d92e6076fa966173c06cc3c1fcb1c5fa3ee0741e8f7774f52ba03c558b225a1")
+  summary "fn RunClaudeSkillModule.isAuditableSourceFile generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#isAuditableSourceFile."
+}
+
+relation RunClaudeSkillModuleIsMainModuleGeneratedFromRunClaudeSkillModuleIsMainModuleAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleIsMainModuleAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleIsMainModuleAstAnchor as syntax }
+  expects RunClaudeSkillModuleIsMainModuleAstAnchor fingerprint ast.semantic_subtree_v1("sha256:a7630a5e5fbe44b11a467fb490a2c52019708e3bbc0e6d3476897795228c2a3f")
+  summary "fn RunClaudeSkillModule.isMainModule generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#isMainModule."
+}
+
+relation RunClaudeSkillModuleIsRecordGeneratedFromRunClaudeSkillModuleIsRecordAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleIsRecordAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleIsRecordAstAnchor as syntax }
+  expects RunClaudeSkillModuleIsRecordAstAnchor fingerprint ast.semantic_subtree_v1("sha256:d0f7fd3a692bf4a35d70b350c9bf48f5a2a1d6f7622e8052066e1f31c4a2508a")
+  summary "fn RunClaudeSkillModule.isRecord generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#isRecord."
+}
+
+relation RunClaudeSkillModuleJsonObjectCandidatesGeneratedFromRunClaudeSkillModuleJsonObjectCandidatesAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleJsonObjectCandidatesAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleJsonObjectCandidatesAstAnchor as syntax }
+  expects RunClaudeSkillModuleJsonObjectCandidatesAstAnchor fingerprint ast.semantic_subtree_v1("sha256:82c8ea1e0deb582a4b726dc59a36035816e4ba87df10d498201ac1b75ef08c18")
+  summary "fn RunClaudeSkillModule.jsonObjectCandidates generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#jsonObjectCandidates."
+}
+
+relation RunClaudeSkillModuleMainGeneratedFromRunClaudeSkillModuleMainAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleMainAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleMainAstAnchor as syntax }
+  expects RunClaudeSkillModuleMainAstAnchor fingerprint ast.semantic_subtree_v1("sha256:30ecc136d65172c65cfc64becf80a119d86382d6e0cf852cb2b37dc5995fb254")
+  summary "fn RunClaudeSkillModule.main generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#main."
+}
+
+relation RunClaudeSkillModuleNormalizeReleaseEvidenceGeneratedFromRunClaudeSkillModuleNormalizeReleaseEvidenceAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleNormalizeReleaseEvidenceAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleNormalizeReleaseEvidenceAstAnchor as syntax }
+  expects RunClaudeSkillModuleNormalizeReleaseEvidenceAstAnchor fingerprint ast.semantic_subtree_v1("sha256:54d026c8b25e28052eaa1d56dd8bde6372a07a4ab252b3b86087301dff7140cb")
+  summary "fn RunClaudeSkillModule.normalizeReleaseEvidence generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#normalizeReleaseEvidence."
+}
+
+relation RunClaudeSkillModulePrefilterOutputsGeneratedFromRunClaudeSkillModulePrefilterOutputsAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModulePrefilterOutputsAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModulePrefilterOutputsAstAnchor as syntax }
+  expects RunClaudeSkillModulePrefilterOutputsAstAnchor fingerprint ast.semantic_subtree_v1("sha256:692b050fc1f1436bc4d81a8601073aa0cd989c2ce0cf0a7e84fd072b7364c749")
+  summary "fn RunClaudeSkillModule.prefilterOutputs generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#prefilterOutputs."
+}
+
+relation RunClaudeSkillModuleRenderGuardSummaryGeneratedFromRunClaudeSkillModuleRenderGuardSummaryAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleRenderGuardSummaryAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleRenderGuardSummaryAstAnchor as syntax }
+  expects RunClaudeSkillModuleRenderGuardSummaryAstAnchor fingerprint ast.semantic_subtree_v1("sha256:acc16fa9ed1f1fbcd4b75ebd810377e221d0d089352f515c0ec45d83ec2c081d")
+  summary "fn RunClaudeSkillModule.renderGuardSummary generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#renderGuardSummary."
+}
+
+relation RunClaudeSkillModuleRenderIndexSummaryGeneratedFromRunClaudeSkillModuleRenderIndexSummaryAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleRenderIndexSummaryAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleRenderIndexSummaryAstAnchor as syntax }
+  expects RunClaudeSkillModuleRenderIndexSummaryAstAnchor fingerprint ast.semantic_subtree_v1("sha256:fec75fedc3192723d029414cdc5468fb6e1474744000fd587378ac8a048b7ad5")
+  summary "fn RunClaudeSkillModule.renderIndexSummary generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#renderIndexSummary."
+}
+
+relation RunClaudeSkillModuleRenderReviewSummaryGeneratedFromRunClaudeSkillModuleRenderReviewSummaryAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleRenderReviewSummaryAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleRenderReviewSummaryAstAnchor as syntax }
+  expects RunClaudeSkillModuleRenderReviewSummaryAstAnchor fingerprint ast.semantic_subtree_v1("sha256:9daa7b891df0518162c34ecfe3b163b3a9e3ce399a796e03f3c1e6aefab9d981")
+  summary "fn RunClaudeSkillModule.renderReviewSummary generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#renderReviewSummary."
+}
+
+relation RunClaudeSkillModuleRenderSkillsReleaseSummaryGeneratedFromRunClaudeSkillModuleRenderSkillsReleaseSummaryAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleRenderSkillsReleaseSummaryAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleRenderSkillsReleaseSummaryAstAnchor as syntax }
+  expects RunClaudeSkillModuleRenderSkillsReleaseSummaryAstAnchor fingerprint ast.semantic_subtree_v1("sha256:e2d0cdab94b3d5bbea8d6e39d45cffdde1a9d52c05b93265482b2ae61170b2f1")
+  summary "fn RunClaudeSkillModule.renderSkillsReleaseSummary generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#renderSkillsReleaseSummary."
+}
+
+relation RunClaudeSkillModuleRequireSkillGeneratedFromRunClaudeSkillModuleRequireSkillAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleRequireSkillAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleRequireSkillAstAnchor as syntax }
+  expects RunClaudeSkillModuleRequireSkillAstAnchor fingerprint ast.semantic_subtree_v1("sha256:83fe7c2a60f9f0be7a326d6f71e376516affd304f9482f218a3ca6f0de29374e")
+  summary "fn RunClaudeSkillModule.requireSkill generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#requireSkill."
+}
+
+relation RunClaudeSkillModuleResolveGateResultGeneratedFromRunClaudeSkillModuleResolveGateResultAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleResolveGateResultAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleResolveGateResultAstAnchor as syntax }
+  expects RunClaudeSkillModuleResolveGateResultAstAnchor fingerprint ast.semantic_subtree_v1("sha256:29f6c4c523142f5b7dfcc8c31969b36ffcf56ebf513d014984cf213ac5f40dd6")
+  summary "fn RunClaudeSkillModule.resolveGateResult generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#resolveGateResult."
+}
+
+relation RunClaudeSkillModuleResultTextFromExecutionFileGeneratedFromRunClaudeSkillModuleResultTextFromExecutionFileAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleResultTextFromExecutionFileAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleResultTextFromExecutionFileAstAnchor as syntax }
+  expects RunClaudeSkillModuleResultTextFromExecutionFileAstAnchor fingerprint ast.semantic_subtree_v1("sha256:97767b2980f558402b130258cc271fce77b902472c31238ae7cc4cd778f57f3e")
+  summary "fn RunClaudeSkillModule.resultTextFromExecutionFile generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#resultTextFromExecutionFile."
+}
+
+relation RunClaudeSkillModuleReviewFailureMessageGeneratedFromRunClaudeSkillModuleReviewFailureMessageAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleReviewFailureMessageAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleReviewFailureMessageAstAnchor as syntax }
+  expects RunClaudeSkillModuleReviewFailureMessageAstAnchor fingerprint ast.semantic_subtree_v1("sha256:17d3ccaf5881bad40eda2dd089b73f2b8c0463c996194bbc3aefe9275a208081")
+  summary "fn RunClaudeSkillModule.reviewFailureMessage generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#reviewFailureMessage."
+}
+
+relation RunClaudeSkillModuleRunGateGeneratedFromRunClaudeSkillModuleRunGateAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleRunGateAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleRunGateAstAnchor as syntax }
+  expects RunClaudeSkillModuleRunGateAstAnchor fingerprint ast.semantic_subtree_v1("sha256:e29c9976c816ca82c574a607c48cb81177702aefddfb23fd2ea7042e8a88dadd")
+  summary "fn RunClaudeSkillModule.runGate generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#runGate."
+}
+
+relation RunClaudeSkillModuleRunPrefilterGeneratedFromRunClaudeSkillModuleRunPrefilterAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleRunPrefilterAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleRunPrefilterAstAnchor as syntax }
+  expects RunClaudeSkillModuleRunPrefilterAstAnchor fingerprint ast.semantic_subtree_v1("sha256:c58fa46e7544afd0c06eeb16bf16a296a41e49462f0052f9bced3be9abe91538")
+  summary "fn RunClaudeSkillModule.runPrefilter generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#runPrefilter."
+}
+
+relation RunClaudeSkillModuleSchemaValidationErrorsGeneratedFromRunClaudeSkillModuleSchemaValidationErrorsAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleSchemaValidationErrorsAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleSchemaValidationErrorsAstAnchor as syntax }
+  expects RunClaudeSkillModuleSchemaValidationErrorsAstAnchor fingerprint ast.semantic_subtree_v1("sha256:00c0483553cce8664d87cd07c0907f1be83bd23492710abfe2eb0c4466d28a64")
+  summary "fn RunClaudeSkillModule.schemaValidationErrors generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#schemaValidationErrors."
+}
+
+relation RunClaudeSkillModuleSerializeGitHubOutputsGeneratedFromRunClaudeSkillModuleSerializeGitHubOutputsAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleSerializeGitHubOutputsAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleSerializeGitHubOutputsAstAnchor as syntax }
+  expects RunClaudeSkillModuleSerializeGitHubOutputsAstAnchor fingerprint ast.semantic_subtree_v1("sha256:40d589095fcf405aa68cc5a6790cf903250e05375792890acee4f6741286fbc3")
+  summary "fn RunClaudeSkillModule.serializeGitHubOutputs generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#serializeGitHubOutputs."
+}
+
+relation RunClaudeSkillModuleShellSingleQuoteGeneratedFromRunClaudeSkillModuleShellSingleQuoteAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleShellSingleQuoteAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleShellSingleQuoteAstAnchor as syntax }
+  expects RunClaudeSkillModuleShellSingleQuoteAstAnchor fingerprint ast.semantic_subtree_v1("sha256:caa360d38a155a0208ae501c182a25f36387cbce39dbf95ca90e8b7aab567920")
+  summary "fn RunClaudeSkillModule.shellSingleQuote generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#shellSingleQuote."
+}
+
+relation RunClaudeSkillModuleSkillsReleaseFailureMessageGeneratedFromRunClaudeSkillModuleSkillsReleaseFailureMessageAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleSkillsReleaseFailureMessageAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleSkillsReleaseFailureMessageAstAnchor as syntax }
+  expects RunClaudeSkillModuleSkillsReleaseFailureMessageAstAnchor fingerprint ast.semantic_subtree_v1("sha256:3714a53bd5a4e768f2ee7077f8851ead3d78742beb1a10422d2358ef79194bc3")
+  summary "fn RunClaudeSkillModule.skillsReleaseFailureMessage generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#skillsReleaseFailureMessage."
+}
+
+relation RunClaudeSkillModuleUncoveredChangedFilesGeneratedFromRunClaudeSkillModuleUncoveredChangedFilesAstAnchor {
+  kind generated_from
+  connects RunClaudeSkillModule -> RunClaudeSkillModuleUncoveredChangedFilesAstAnchor
+  roles { RunClaudeSkillModule as generated, RunClaudeSkillModuleUncoveredChangedFilesAstAnchor as syntax }
+  expects RunClaudeSkillModuleUncoveredChangedFilesAstAnchor fingerprint ast.semantic_subtree_v1("sha256:d6c22002aa880ae19b696518a9d7c607c90d2b26588ded910a79192204808b36")
+  summary "fn RunClaudeSkillModule.uncoveredChangedFiles generated from javascript function_declaration at .github/scripts/run-claude-skill.mjs#uncoveredChangedFiles."
+}
+
+implementation RunClaudeSkillModuleImpl {
+  paths {
+    ".github/scripts/run-claude-skill.mjs"
+  }
+  conforms_to RunClaudeSkillModule
+}

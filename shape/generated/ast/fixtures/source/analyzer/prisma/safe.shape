@@ -1,0 +1,33 @@
+module shape.generated.ast.fixtures.generated_source.analyzer.prisma.safe
+
+trait GeneratedAstAnchor {
+}
+
+trait GeneratedCandidate {
+}
+
+resource SafeModuleRetainAuditEventsAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor("fixtures/source/analyzer/prisma/safe.ts#retainAuditEvents")
+  fingerprint ast.semantic_subtree_v1("sha256:0425f58f31e7fffee6c95e6e0308000fbb2cdc3084507d9b574100002a56ec99")
+}
+
+component SafeModule : GeneratedCandidate {
+  fn retainAuditEvents
+    source ts("fixtures/source/analyzer/prisma/safe.ts#retainAuditEvents")
+    effects unknown
+}
+
+relation SafeModuleRetainAuditEventsGeneratedFromSafeModuleRetainAuditEventsAstAnchor {
+  kind generated_from
+  connects SafeModule -> SafeModuleRetainAuditEventsAstAnchor
+  roles { SafeModule as generated, SafeModuleRetainAuditEventsAstAnchor as syntax }
+  expects SafeModuleRetainAuditEventsAstAnchor fingerprint ast.semantic_subtree_v1("sha256:0425f58f31e7fffee6c95e6e0308000fbb2cdc3084507d9b574100002a56ec99")
+  summary "fn SafeModule.retainAuditEvents generated from typescript function_declaration at fixtures/source/analyzer/prisma/safe.ts#retainAuditEvents."
+}
+
+implementation SafeModuleImpl {
+  paths {
+    "fixtures/source/analyzer/prisma/safe.ts"
+  }
+  conforms_to SafeModule
+}

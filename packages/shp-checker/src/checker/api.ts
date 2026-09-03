@@ -10,7 +10,9 @@ import type {
   CheckOptions,
   CheckResult,
   Fact,
-  NormalizedCheckOptions
+  Model,
+  NormalizedCheckOptions,
+  SemanticDiagnostic
 } from "./model.ts";
 import { compareCodepointStrings } from "../shape-strings.ts";
 import { compareShapeDiagnostics } from "./diagnostics.ts";
@@ -25,17 +27,36 @@ export function checkShapeModules(
 ): CheckResult {
   const normalizedOptions = normalizeCheckOptions(options);
   const model = lowerShapeModules(modules);
-  const diagnostics = [
+  return checkLoweredShapeModel(model, normalizedOptions);
+}
+
+/**
+ * Runs the authoritative semantic and binding pipeline over an already lowered
+ * model. This is an internal reuse boundary for the incremental checker; public
+ * callers should normally use {@link checkShapeModules}.
+ */
+export function checkLoweredShapeModel(
+  model: Model,
+  normalizedOptions: NormalizedCheckOptions
+): CheckResult {
+  const diagnostics: SemanticDiagnostic[] = [
     ...model.diagnostics,
     ...runSemanticChecks(model, normalizedOptions),
     ...(normalizedOptions.enforceBindings === false
       ? []
       : checkBindings(model, normalizedOptions.changedFiles ?? [], normalizedOptions.repoRoot))
-  ];
+  ].map((diagnostic) =>
+    normalizedOptions.allowUnknownEffects && diagnostic.kind === "unknown_effects"
+      ? { ...diagnostic, severity: "warning" }
+      : diagnostic
+  );
+  const ok = diagnostics.every(
+    (diagnostic) => diagnostic.kind === "unknown_effects" && diagnostic.severity === "warning"
+  );
 
   return {
-    ok: diagnostics.length === 0,
-    exitCode: diagnostics.length === 0 ? 0 : 1,
+    ok,
+    exitCode: ok ? 0 : 1,
     diagnostics: diagnostics.toSorted(compareShapeDiagnostics),
     facts: normalizedOptions.includeFacts ? model.facts.toSorted(compareFacts) : undefined
   };
@@ -45,7 +66,8 @@ function compareFacts(left: Fact, right: Fact): number {
   return compareCodepointStrings(JSON.stringify(left), JSON.stringify(right));
 }
 
-function normalizeCheckOptions(options: CheckOptions): NormalizedCheckOptions {
+/** @internal Shared by the full and incremental checker entrypoints. */
+export function normalizeCheckOptions(options: CheckOptions): NormalizedCheckOptions {
   return {
     ...options,
     repoRoot: resolve(options.repoRoot ?? process.cwd()),
@@ -60,7 +82,7 @@ export async function checkShapeFiles(
   paths: string[],
   options: CheckOptions = {}
 ): Promise<CheckResult> {
-  const parsedModules: CheckModuleInput[] = [];
+  const parsedModules: { module: ShapeModule; filePath: string }[] = [];
   const parseDiagnostics: ParseDiagnostic[] = [];
 
   for (const filePath of paths) {
@@ -70,8 +92,7 @@ export async function checkShapeFiles(
       if (parsed.ok) {
         parsedModules.push({
           module: parsed.module,
-          filePath,
-          origin: moduleOriginForShapeFile(parsed.module, filePath)
+          filePath
         });
       } else {
         parseDiagnostics.push(...parsed.diagnostics);
@@ -93,5 +114,13 @@ export async function checkShapeFiles(
     };
   }
 
-  return checkShapeModules(parsedModules, options);
+  const normalizedOptions = normalizeCheckOptions(options);
+  return checkShapeModules(
+    parsedModules.map(({ module, filePath }) => ({
+      module,
+      filePath,
+      origin: moduleOriginForShapeFile(module, filePath, normalizedOptions.repoRoot)
+    })),
+    normalizedOptions
+  );
 }

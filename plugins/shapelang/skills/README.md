@@ -26,18 +26,30 @@ plugins/shapelang/skills/shape-contract-guard/SKILL.md
 plugins/shapelang/skills/shape-contract-preflight/SKILL.md
 plugins/shapelang/skills/shape-index/SKILL.md
 plugins/shapelang/skills/shape-review/SKILL.md
+plugins/shapelang/skills/unix-system-visualiser/SKILL.md
 ```
 
-- `shape-lang`: general Shape authoring, review, formatting, debugging, and CLI workflows.
-- `shape-contract-guard`: advisory review of authored `.shape` contract diffs for suspicious loosenings that may pass `shp check`.
-- `shape-contract-preflight`: pre-implementation planning against an existing Shape model, with optional temporary `change` block checks.
-- `shape-index`: build a whole-codebase Shape model — author broad architecture/boundary/invariant shapes on top of the generated AST layer (extends `shape-lang` from incremental to whole-project authoring).
-- `shape-review`: review a code change (PR/diff) for real bugs, using the Shape model to add cross-object findings the diff can't show, with a recall-first pass and a human-salience emission gate.
+- `shape-lang`: incremental language authoring, diagnostics, teaching, operation, and source-to-model drift review.
+- `shape-contract-guard`: authored-contract diff review for checker-valid semantic loosening; it does not inspect application source.
+- `shape-contract-preflight`: current-model orientation and optional model-only contract simulation before implementation.
+- `shape-index`: explicit-only whole-repository modeling from a fixed clean baseline, without invariant quotas.
+- `shape-review`: concrete code-bug review with focused Shape evidence and separate stale-model warnings.
+- `unix-system-visualiser`: deterministic generation and browser validation of a self-contained interactive atlas with authored journeys and inferred dependency tours from Shape inspection data.
 
 ## Validate
 
-After changing a skill or plugin manifest, run the plugin validator as part of
-your agent setup and confirm each `SKILL.md` still has valid frontmatter.
+After changing a skill or plugin manifest, run:
+
+```bash
+bun run skills:check
+```
+
+This validates the shipped skill set, entrypoint frontmatter, referenced
+resources, interface metadata, invocation policy, routing cases, output
+contracts, bundled JavaScript and HTML resources, and current CLI spelling. The
+release-candidate workflow also runs a static conformance review and focused
+behavioral cases across all six skills, then pauses for manual approval in the
+`skills-release-approval` environment.
 
 If the skill change accompanies Shape implementation changes in this repository, also run the local project checks from the repository README.
 

@@ -6,39 +6,63 @@ trait GeneratedAstAnchor {
 trait GeneratedCandidate {
 }
 
+resource IndexTestModuleCleanCriticProposalAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor("packages/shp-cli/src/index.test.ts#cleanCriticProposal")
+  fingerprint ast.semantic_subtree_v1("sha256:2a9ee9878050f1dfe870bbde1c09089b71d627bf063181c20735e90b59ffacba")
+}
+
 resource IndexTestModuleCliAstJsonAstAnchor : GeneratedAstAnchor {
-  storage ast.anchor("packages/shp-cli/src/index.test.ts:1064-1099")
+  storage ast.anchor("packages/shp-cli/src/index.test.ts#cliAstJson")
   fingerprint ast.semantic_subtree_v1("sha256:7119cc30e476e1a6d62217985a08cd16d36c852a3ab121050c7ca74c7f56961d")
 }
 
+resource IndexTestModuleGuardedCriticShapeAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor("packages/shp-cli/src/index.test.ts#guardedCriticShape")
+  fingerprint ast.semantic_subtree_v1("sha256:555d0de1bc7d54f6847933c1841ff632a0391d2a50cd2885c4acf20bce539158")
+}
+
 resource IndexTestModuleIsCliManifestAstAnchor : GeneratedAstAnchor {
-  storage ast.anchor("packages/shp-cli/src/index.test.ts:1049-1062")
+  storage ast.anchor("packages/shp-cli/src/index.test.ts#isCliManifest")
   fingerprint ast.semantic_subtree_v1("sha256:a2f6d058ccbc3b7068dee4429100734bcc57a978619027d24c8e7d885f77de0e")
 }
 
 resource IndexTestModuleReadCliManifestAstAnchor : GeneratedAstAnchor {
-  storage ast.anchor("packages/shp-cli/src/index.test.ts:1039-1047")
+  storage ast.anchor("packages/shp-cli/src/index.test.ts#readCliManifest")
   fingerprint ast.semantic_subtree_v1("sha256:75f475d69789ab19b20b52ca6c78df7133c95809b730eebca58d346278a6bb7f")
 }
 
 resource IndexTestModuleRunCliAstAnchor : GeneratedAstAnchor {
-  storage ast.anchor("packages/shp-cli/src/index.test.ts:1101-1123")
+  storage ast.anchor("packages/shp-cli/src/index.test.ts#runCli")
   fingerprint ast.semantic_subtree_v1("sha256:1f9b816c81546aa1a2c8377c7416ea959dc478759e845fc9fa6b3144af863de0")
 }
 
 component IndexTestModule : GeneratedCandidate {
+  fn cleanCriticProposal
+    source ts("packages/shp-cli/src/index.test.ts#cleanCriticProposal")
+    effects unknown
   fn cliAstJson
-    source ts("packages/shp-cli/src/index.test.ts:1064-1099")
+    source ts("packages/shp-cli/src/index.test.ts#cliAstJson")
+    effects unknown
+  fn guardedCriticShape
+    source ts("packages/shp-cli/src/index.test.ts#guardedCriticShape")
     effects unknown
   fn isCliManifest
-    source ts("packages/shp-cli/src/index.test.ts:1049-1062")
+    source ts("packages/shp-cli/src/index.test.ts#isCliManifest")
     effects unknown
   fn readCliManifest
-    source ts("packages/shp-cli/src/index.test.ts:1039-1047")
+    source ts("packages/shp-cli/src/index.test.ts#readCliManifest")
     effects unknown
   fn runCli
-    source ts("packages/shp-cli/src/index.test.ts:1101-1123")
+    source ts("packages/shp-cli/src/index.test.ts#runCli")
     effects unknown
+}
+
+relation IndexTestModuleCleanCriticProposalGeneratedFromIndexTestModuleCleanCriticProposalAstAnchor {
+  kind generated_from
+  connects IndexTestModule -> IndexTestModuleCleanCriticProposalAstAnchor
+  roles { IndexTestModule as generated, IndexTestModuleCleanCriticProposalAstAnchor as syntax }
+  expects IndexTestModuleCleanCriticProposalAstAnchor fingerprint ast.semantic_subtree_v1("sha256:2a9ee9878050f1dfe870bbde1c09089b71d627bf063181c20735e90b59ffacba")
+  summary "fn IndexTestModule.cleanCriticProposal generated from typescript function_declaration at packages/shp-cli/src/index.test.ts#cleanCriticProposal."
 }
 
 relation IndexTestModuleCliAstJsonGeneratedFromIndexTestModuleCliAstJsonAstAnchor {
@@ -46,7 +70,15 @@ relation IndexTestModuleCliAstJsonGeneratedFromIndexTestModuleCliAstJsonAstAncho
   connects IndexTestModule -> IndexTestModuleCliAstJsonAstAnchor
   roles { IndexTestModule as generated, IndexTestModuleCliAstJsonAstAnchor as syntax }
   expects IndexTestModuleCliAstJsonAstAnchor fingerprint ast.semantic_subtree_v1("sha256:7119cc30e476e1a6d62217985a08cd16d36c852a3ab121050c7ca74c7f56961d")
-  summary "fn IndexTestModule.cliAstJson generated from typescript function_declaration at packages/shp-cli/src/index.test.ts:1064-1099."
+  summary "fn IndexTestModule.cliAstJson generated from typescript function_declaration at packages/shp-cli/src/index.test.ts#cliAstJson."
+}
+
+relation IndexTestModuleGuardedCriticShapeGeneratedFromIndexTestModuleGuardedCriticShapeAstAnchor {
+  kind generated_from
+  connects IndexTestModule -> IndexTestModuleGuardedCriticShapeAstAnchor
+  roles { IndexTestModule as generated, IndexTestModuleGuardedCriticShapeAstAnchor as syntax }
+  expects IndexTestModuleGuardedCriticShapeAstAnchor fingerprint ast.semantic_subtree_v1("sha256:555d0de1bc7d54f6847933c1841ff632a0391d2a50cd2885c4acf20bce539158")
+  summary "fn IndexTestModule.guardedCriticShape generated from typescript function_declaration at packages/shp-cli/src/index.test.ts#guardedCriticShape."
 }
 
 relation IndexTestModuleIsCliManifestGeneratedFromIndexTestModuleIsCliManifestAstAnchor {
@@ -54,7 +86,7 @@ relation IndexTestModuleIsCliManifestGeneratedFromIndexTestModuleIsCliManifestAs
   connects IndexTestModule -> IndexTestModuleIsCliManifestAstAnchor
   roles { IndexTestModule as generated, IndexTestModuleIsCliManifestAstAnchor as syntax }
   expects IndexTestModuleIsCliManifestAstAnchor fingerprint ast.semantic_subtree_v1("sha256:a2f6d058ccbc3b7068dee4429100734bcc57a978619027d24c8e7d885f77de0e")
-  summary "fn IndexTestModule.isCliManifest generated from typescript function_declaration at packages/shp-cli/src/index.test.ts:1049-1062."
+  summary "fn IndexTestModule.isCliManifest generated from typescript function_declaration at packages/shp-cli/src/index.test.ts#isCliManifest."
 }
 
 relation IndexTestModuleReadCliManifestGeneratedFromIndexTestModuleReadCliManifestAstAnchor {
@@ -62,7 +94,7 @@ relation IndexTestModuleReadCliManifestGeneratedFromIndexTestModuleReadCliManife
   connects IndexTestModule -> IndexTestModuleReadCliManifestAstAnchor
   roles { IndexTestModule as generated, IndexTestModuleReadCliManifestAstAnchor as syntax }
   expects IndexTestModuleReadCliManifestAstAnchor fingerprint ast.semantic_subtree_v1("sha256:75f475d69789ab19b20b52ca6c78df7133c95809b730eebca58d346278a6bb7f")
-  summary "fn IndexTestModule.readCliManifest generated from typescript function_declaration at packages/shp-cli/src/index.test.ts:1039-1047."
+  summary "fn IndexTestModule.readCliManifest generated from typescript function_declaration at packages/shp-cli/src/index.test.ts#readCliManifest."
 }
 
 relation IndexTestModuleRunCliGeneratedFromIndexTestModuleRunCliAstAnchor {
@@ -70,7 +102,7 @@ relation IndexTestModuleRunCliGeneratedFromIndexTestModuleRunCliAstAnchor {
   connects IndexTestModule -> IndexTestModuleRunCliAstAnchor
   roles { IndexTestModule as generated, IndexTestModuleRunCliAstAnchor as syntax }
   expects IndexTestModuleRunCliAstAnchor fingerprint ast.semantic_subtree_v1("sha256:1f9b816c81546aa1a2c8377c7416ea959dc478759e845fc9fa6b3144af863de0")
-  summary "fn IndexTestModule.runCli generated from typescript function_declaration at packages/shp-cli/src/index.test.ts:1101-1123."
+  summary "fn IndexTestModule.runCli generated from typescript function_declaration at packages/shp-cli/src/index.test.ts#runCli."
 }
 
 implementation IndexTestModuleImpl {

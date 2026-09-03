@@ -2,10 +2,10 @@
 title: AST Generation
 description: How `shp ast` turns source syntax into conservative Shape drafts.
 sidebar:
-  order: 11
+  order: 13
 ---
 
-`shp ast` helps bootstrap a Shape model from code. It is intentionally conservative: Tree-sitter can show syntax, but it cannot prove the architecture contract that the team intends to maintain.
+`shp ast` bootstraps a conservative Shape draft from source syntax. Tree-sitter can show structure and stable anchors; it cannot prove the architecture contract a team intends to maintain. Generated drafts are candidate evidence for review. Authored `.shape` modules remain the checked source of truth for production claims.
 
 The primary path is `shp ast source`: parse source files, project syntax evidence into a Code Semantic Graph, and print a review-sized Shape draft. `shp ast json` is only an input adapter for tools that already parsed the code; Shape does not generate AST JSON from `.shape` files.
 
@@ -20,6 +20,7 @@ The semantic draft maps stable code concepts into Shape:
 - durable data concepts become `resource` only when the name or input evidence supports it
 - high-confidence resolved calls become `relation kind calls`
 - compact `GeneratedAstAnchor` resources and `generated_from` relations point semantic claims back to syntax evidence
+- generated source references use stable `#symbol` anchors for named declarations and file-only references when no stable symbol exists
 - AST anchors carry `ast.semantic_subtree_v1` fingerprints so reviewed claims can pin exact syntax evidence without putting hashes in resource names
 - generated `effect candidate` declarations record machine-readable effect hints without claiming reviewed completeness
 - unresolved references stay out of prelude `calls`
@@ -37,19 +38,19 @@ trait GeneratedAstAnchor {
 }
 
 resource AuditEvent : GeneratedCandidate {
-  storage rust.type("src/audit/store.rs:1-3")
+  storage rust.type("src/audit/store.rs#AuditEvent")
 }
 
 component AuditStore : GeneratedCandidate {
   fn append_event
-    source rust("src/audit/store.rs:20-22")
+    source rust("src/audit/store.rs#AuditStore.append_event")
     effects unknown
 }
 
 effect candidate AppendEventAppendAuditEventCandidate {
   fn AuditStore.append_event
   effect Append<AuditEvent>
-  source rust("src/audit/store.rs:20-22")
+  source rust("src/audit/store.rs#AuditStore.append_event")
   confidence low
   pin AuditStoreAppendEventAstAnchor fingerprint ast.semantic_subtree_v1("sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")
 }
@@ -62,7 +63,7 @@ implementation AuditStoreImpl {
 }
 
 resource AuditStoreAstAnchor : GeneratedAstAnchor {
-  storage ast.anchor("src/audit/store.rs:9-11")
+  storage ast.anchor("src/audit/store.rs#AuditStore")
   fingerprint ast.semantic_subtree_v1("sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
 }
 
@@ -71,7 +72,7 @@ relation AuditStoreGeneratedFromAuditStoreAstAnchor {
   connects AuditStore -> AuditStoreAstAnchor
   roles { AuditStore as generated, AuditStoreAstAnchor as syntax }
   expects AuditStoreAstAnchor fingerprint ast.semantic_subtree_v1("sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
-  summary "component AuditStore generated from rust struct_item at src/audit/store.rs:9-11."
+  summary "component AuditStore generated from rust struct_item at src/audit/store.rs#AuditStore."
 }
 ```
 
@@ -94,7 +95,7 @@ trait GeneratedAstAnchor {
 }
 
 resource AuditStoreAppendEventAstAnchor : GeneratedAstAnchor {
-  storage ast.anchor("src/audit/store.rs:20-22")
+  storage ast.anchor("src/audit/store.rs#AuditStore.append_event")
   fingerprint ast.semantic_subtree_v1("sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")
 }
 ```
@@ -112,10 +113,10 @@ component AuditStore {
   owns AuditEvent
   grants Append<AuditEvent>
   fn append_event
-    source rust("src/audit/store.rs:20-22")
+    source rust("src/audit/store.rs#AuditStore.append_event")
     effects complete {
       Append<AuditEvent>
-        evidence rust("src/audit/store.rs:20-22")
+        evidence rust("src/audit/store.rs#AuditStore.append_event")
     }
 }
 
@@ -124,7 +125,7 @@ relation AuditStoreAppendEventReviewedFromAst {
   connects AuditStore -> shape.generated.ast.src.audit.store::AuditStoreAppendEventAstAnchor
   roles { AuditStore as reviewed, shape.generated.ast.src.audit.store::AuditStoreAppendEventAstAnchor as syntax }
   expects shape.generated.ast.src.audit.store::AuditStoreAppendEventAstAnchor fingerprint ast.semantic_subtree_v1("sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")
-  summary "Reviewed AuditStore.append_event effects are backed by the generated AST anchor for src/audit/store.rs:20-22."
+  summary "Reviewed AuditStore.append_event effects are backed by the generated AST anchor for src/audit/store.rs#AuditStore.append_event."
 }
 ```
 
@@ -190,3 +191,25 @@ Use `shp ast json` when another tool already parsed the code. The JSON input mus
   ]
 }
 ```
+
+## Practice
+
+Do:
+
+- Treat generated output as a draft: promote reviewed claims into authored modules with complete effects and evidence.
+- Keep durable agent context under `shape/generated/ast` and refresh it with `shp ast source --out-dir ...` or this repo's `bun run ast:generate`.
+- Pin reviewed claims to generated anchors with `expects ... fingerprint ...` in authored relations so stale syntax fails `shp check`.
+- Prefer `#symbol` anchors and leave unresolved calls out of prelude `calls`.
+
+Do not:
+
+- Commit generated `effects unknown` as if they were reviewed complete summaries in authored modules.
+- Hand-edit generated files under `shape/generated/ast` as the long-term contract; regenerate and overlay.
+- Use the manifest as a trust boundary; the checker trusts explicit generated origin (`shape/generated/ast` + `shape.generated.ast...` modules).
+- Enable the raw AST layer by default on large trees; use it for adapter debugging or exact parser provenance only.
+
+## Related pages
+
+- [Unknowns and Safety](./unknowns-safety.md)
+- [Relations and Hypergraphs](./relations-hypergraphs.md)
+- [Evidence and Source Refs](./evidence-source-refs.md)

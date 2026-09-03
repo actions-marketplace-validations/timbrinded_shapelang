@@ -24,7 +24,7 @@ component AuditStore {
     source ts("src/audit/store.ts#appendEvent")
     effects complete {
       Append<AuditEvent>
-        evidence ts("src/audit/store.ts:8-14")
+        evidence ts("src/audit/store.ts#appendEvent")
     }
 }
 ```
@@ -73,26 +73,77 @@ rule no_runtime_control_cycle {
 }
 ```
 
+Forbidden multi-hop path:
+
+```shape
+resource ExternalSink
+
+component TelemetryCollector {
+}
+
+component Exporter {
+}
+
+relation CollectorCallsExporter {
+  kind calls
+  connects TelemetryCollector -> Exporter
+}
+
+relation ExporterProvidesExternalSink {
+  kind provides
+  connects Exporter -> ExternalSink
+}
+
+rule no_telemetry_to_external_sink {
+  forbid path TelemetryCollector -> ExternalSink over calls or provides
+}
+```
+
+Vendored domain-pack trait:
+
+```shape
+module domain.audit.v1
+
+trait DurableAudit<T: Resource> {
+  allow Append<T>
+  allow Read<T>
+  forbid final HardDelete<T>
+}
+```
+
+A consumer imports the trait for an unqualified reference and applies it:
+
+```shape
+module checkout
+
+import domain.audit.v1
+
+resource CheckoutAudit : DurableAudit
+```
+
+The vendored module was already active under default discovery. The import did
+not activate it.
+
 Preserve inline with rationale:
 
 ```shape
-rationale DerivePolicyDecisionInline : InlineRationale<fn Gateway.derivePolicyDecision> {
-  applies_to fn Gateway.derivePolicyDecision
+rationale BuildDecisionInline : InlineRationale<fn RequestHandler.buildDecision> {
+  applies_to fn RequestHandler.buildDecision
   why CognitiveLocality
-  summary "Policy checks remain inline for auditability."
-  who { owner GatewayTeam }
+  summary "Decision checks remain inline for auditability."
+  who { owner RuntimeTeam }
 }
 ```
 
 Refactor-sensitive memory with guard:
 
 ```shape
-memory DecisionRefactorConstraint : RefactorConstraint<fn Gateway.derivePolicyDecision> {
-  applies_to fn Gateway.derivePolicyDecision
+memory DecisionRefactorConstraint : RefactorConstraint<fn RequestHandler.buildDecision> {
+  applies_to fn RequestHandler.buildDecision
   status Unexplained
   confidence High
   summary "Previous refactors broke error normalisation."
-  who { owner GatewayTeam }
+  who { owner RuntimeTeam }
   guards { on_change require ReEvaluation<Self> }
 }
 ```
@@ -104,26 +155,26 @@ reevaluation DecisionShapeRechecked {
   satisfies memory DecisionRefactorConstraint
   outcome Confirmed
   summary "Refactor preserves error-normalisation behaviour."
-  reviewer GatewayTeam
+  reviewer RuntimeTeam
   decided_on "2026-06-02"
-  evidence test("gateway/error-normalisation.test.ts")
+  evidence test("runtime/error-normalisation.test.ts")
 }
 ```
 
 Component-level shape-trait obligation (also works for `resource`):
 
 ```shape
-component Gateway : RefactorSensitive {
-  owns PolicySnapshot
-  grants Read<PolicySnapshot>
+component RequestHandler : RefactorSensitive {
+  owns DecisionState
+  grants Read<DecisionState>
 }
 
-memory GatewayBoundary : RefactorConstraint<component Gateway> {
-  applies_to component Gateway
+memory RequestHandlerBoundary : RefactorConstraint<component RequestHandler> {
+  applies_to component RequestHandler
   status Unexplained
   confidence High
-  summary "The Gateway boundary isolates policy evaluation."
-  who { owner GatewayTeam }
+  summary "The RequestHandler boundary isolates policy evaluation."
+  who { owner RuntimeTeam }
 }
 ```
 
@@ -138,12 +189,12 @@ trait PreserveLocal<T: Fn> {
 Transform guard requiring review before a named refactor:
 
 ```shape
-memory RenameGuard : DesignRationale<fn Gateway.derivePolicyDecision> {
-  applies_to fn Gateway.derivePolicyDecision
+memory RenameGuard : DesignRationale<fn RequestHandler.buildDecision> {
+  applies_to fn RequestHandler.buildDecision
   status Explained
   confidence High
   summary "Public symbol name is referenced by external dashboards."
-  who { owner GatewayTeam }
+  who { owner RuntimeTeam }
   guards { forbid transform RenameSymbol }
 }
 ```
@@ -152,19 +203,19 @@ Sensitive memory under an approver policy, with a reevaluation that names an app
 
 ```shape
 role Security
-role GatewayTeam
+role RuntimeTeam
 
 policy ReviewPolicy {
   require approver
 }
 
-memory DecisionConstraint : RefactorConstraint<fn Gateway.derivePolicyDecision> {
-  applies_to fn Gateway.derivePolicyDecision
+memory DecisionConstraint : RefactorConstraint<fn RequestHandler.buildDecision> {
+  applies_to fn RequestHandler.buildDecision
   status Unexplained
   confidence High
   sensitive
   summary "Security-sensitive decision path."
-  who { owner GatewayTeam }
+  who { owner RuntimeTeam }
   guards { on_change require ReEvaluation<Self> }
 }
 
@@ -172,8 +223,8 @@ reevaluation DecisionReviewed {
   satisfies memory DecisionConstraint
   outcome Confirmed
   summary "Reviewed and confirmed; behaviour preserved."
-  evidence test("gateway/decision.test.ts")
-  reviewer GatewayTeam
+  evidence test("runtime/decision.test.ts")
+  reviewer RuntimeTeam
   approver Security
   decided_on "2026-06-02"
 }
@@ -195,8 +246,8 @@ memory BridgeDelayConstraint : RefactorConstraint<fn BridgePoller.pollAttestatio
 Analyzer-backed effect after review:
 
 ```shape
-HardDelete<AuditEvent>
-  evidence ts("src/audit/purge.ts:12-16")
+      HardDelete<AuditEvent>
+        evidence ts("src/audit/purge.ts#purgeOldEvents")
 ```
 
 ## Counterexamples
@@ -232,10 +283,10 @@ memory PurgeDeleteConstraint : RefactorConstraint<fn AuditStore.purgeOldEvents> 
 Guarded model update without reevaluation:
 
 ```shape
-component Gateway {
-  fn derivePolicyDecision
+component RequestHandler {
+  fn buildDecision
     effects complete {
-      Read<PolicySnapshot>
+      Read<DecisionState>
     }
 }
 ```
@@ -249,6 +300,24 @@ attest no_shape_change {
 }
 ```
 
+Unstable numbered source reference:
+
+```shape
+source ts("src/audit/store.ts:42-61")
+```
+
+Smallest fix: use `src/audit/store.ts#appendEvent`, or the file alone when no
+durable symbol exists.
+
+Generated candidate promoted without review:
+
+```text
+The generated AST suggests HardDelete, so copy it into effects complete.
+```
+
+Smallest fix: inspect the source path and symbol, confirm every material effect,
+then author the reviewed claim with stable evidence.
+
 Sensitive memory reevaluated without an approver under an approver policy:
 
 ```shape
@@ -256,8 +325,8 @@ reevaluation DecisionReviewed {
   satisfies memory DecisionConstraint
   outcome Confirmed
   summary "Reviewed."
-  evidence test("gateway/decision.test.ts")
-  reviewer GatewayTeam
+  evidence test("runtime/decision.test.ts")
+  reviewer RuntimeTeam
   decided_on "2026-06-02"
 }
 ```

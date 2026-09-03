@@ -15,6 +15,111 @@ describe("shp CLI", () => {
     expect(result.stderr).toBe("");
   });
 
+  test("exports a deterministic JSON inspection from recursive default discovery", async () => {
+    const projectRoot = await mkdtemp(join(tmpdir(), "shp-inspect-test-"));
+    const shapeFile = join(projectRoot, "shape", "nested", "system.shape");
+    try {
+      await mkdir(join(projectRoot, "shape", "nested"), { recursive: true });
+      await writeFile(
+        shapeFile,
+        `module demo
+
+resource Record
+
+component Reader {
+  grants Read<Record>
+  fn load
+    effects complete {
+      Read<Record>
+    }
+}
+
+relation ReaderProvidesRecord {
+  kind provides
+  connects Reader -> Record
+}
+`
+      );
+
+      const discovered = await runCli(["inspect", "--json"], cliPath, projectRoot);
+      const explicit = await runCli(["inspect", "--json", shapeFile], cliPath, projectRoot);
+
+      expect(discovered.exitCode).toBe(0);
+      expect(discovered.stderr).toBe("");
+      expect(discovered.stdout).toBe(explicit.stdout);
+      const inspection: unknown = JSON.parse(discovered.stdout);
+      expect(inspection).toMatchObject({
+        schemaVersion: 1,
+        shapeVersion: "0.8.0",
+        documents: [
+          {
+            file: "shape/nested/system.shape",
+            module: "demo",
+            imports: []
+          }
+        ],
+        stats: {
+          documents: 1,
+          modules: 1,
+          resources: 1,
+          components: 1,
+          functions: 1,
+          effects: 1,
+          relations: 1
+        }
+      });
+      expect(discovered.stdout).not.toContain("generatedAt");
+    } finally {
+      await rm(projectRoot, { recursive: true, force: true });
+    }
+  });
+
+  test("requires the explicit inspect JSON output mode", async () => {
+    const result = await runCli(["inspect"]);
+
+    expect(result.exitCode).toBe(2);
+    expect(result.stderr).toContain("`shp inspect` requires --json");
+    expect(result.stdout).toBe("");
+  });
+
+  test("loads a vendored domain pack for check, format, and explain", async () => {
+    const projectRoot = resolve(repoRoot, "fixtures/projects/domain-pack-consumer");
+    const [checkResult, formatResult, explainResult] = await Promise.all([
+      runCli(["check"], cliPath, projectRoot),
+      runCli(["fmt", "--check"], cliPath, projectRoot),
+      runCli(["explain", "CheckoutAudit"], cliPath, projectRoot)
+    ]);
+
+    expect(checkResult.exitCode).toBe(0);
+    expect(checkResult.stdout).toContain("Shape check passed");
+    expect(checkResult.stderr).toBe("");
+
+    expect(formatResult.exitCode).toBe(0);
+    expect(formatResult.stdout).toContain("Shape format check passed");
+    expect(formatResult.stderr).toBe("");
+
+    expect(explainResult.exitCode).toBe(0);
+    expect(explainResult.stdout).toContain("CheckoutAudit");
+    expect(explainResult.stdout).toContain("domain.audit.v1::DurableAudit");
+    expect(explainResult.stderr).toBe("");
+  });
+
+  test("evaluates an unimported pack rule during default discovery", async () => {
+    const projectRoot = resolve(repoRoot, "fixtures/projects/domain-pack-global-rule");
+    const [defaultResult, projectOnlyResult] = await Promise.all([
+      runCli(["check"], cliPath, projectRoot),
+      runCli(["check", "shape/project.shape"], cliPath, projectRoot)
+    ]);
+
+    expect(defaultResult.exitCode).toBe(1);
+    expect(defaultResult.stderr).toContain("error: forbidden hypercycle");
+    expect(defaultResult.stderr).toContain("rule no_call_cycles");
+
+    expect(projectOnlyResult.exitCode).toBe(0);
+    expect(projectOnlyResult.stdout).toContain("Shape check passed");
+    expect(projectOnlyResult.stderr).toBe("");
+  });
+
   test("returns exit code 1 for semantic violations", async () => {
     const result = await runCli(["check", "fixtures/fail/append_only_hard_delete/audit.shape"]);
 
@@ -122,10 +227,373 @@ describe("shp CLI", () => {
     ]);
 
     expect(result.exitCode).toBe(0);
-    expect(result.stdout).toContain("module audit");
-    expect(result.stdout).toContain("component AuditStore");
-    expect(result.stdout).toContain("effects unknown");
+    expect(result.stdout).toBe(`module audit
+
+component AuditStore {
+  fn reviewPurgeShape1
+    source ts("src/audit/purge.ts")
+    effects unknown
+}
+`);
     expect(result.stderr).toBe("");
+  });
+
+  test("requires a component outside critic mode", async () => {
+    const result = await runCli(["author", "--changed-files", "fixtures/changed/audit_purge.txt"]);
+
+    expect(result.exitCode).toBe(2);
+    expect(result.stderr).toContain("--component is required unless --critic-prompt is used");
+    expect(result.stdout).toBe("");
+  });
+
+  test("rejects diff context outside prompt or critic mode", async () => {
+    const result = await runCli([
+      "author",
+      "--changed-files",
+      "fixtures/changed/audit_purge.txt",
+      "--component",
+      "AuditStore",
+      "--module",
+      "audit",
+      "--diff",
+      "fixtures/diffs/audit_purge.diff"
+    ]);
+
+    expect(result.exitCode).toBe(2);
+    expect(result.stderr).toContain("--diff requires --prompt or --critic-prompt");
+    expect(result.stderr).not.toContain("at author");
+    expect(result.stdout).toBe("");
+  });
+
+  test("emits a provider-neutral authoring prompt bundle with explicit context", async () => {
+    const result = await runCli([
+      "author",
+      "--changed-files",
+      "fixtures/changed/audit_purge.txt",
+      "--component",
+      "AuditStore",
+      "--module",
+      "audit",
+      "--diff",
+      "fixtures/diffs/audit_purge.diff",
+      "--prompt",
+      "--shape-files",
+      "fixtures/pass/append_only_append/audit.shape",
+      "--snippet-files",
+      "fixtures/source/audit_purge.ts",
+      "--project-prelude",
+      "fixtures/pass/memory_guard_preserve_inline/audit.shape",
+      "--instructions",
+      "Keep the proposed update narrow."
+    ]);
+
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout).toStartWith(
+      "You are authoring a Shape .shape global model update for human review."
+    );
+    expect(result.stdout).toContain("--- fixtures/pass/append_only_append/audit.shape ---");
+    expect(result.stdout).toContain("--- fixtures/source/audit_purge.ts ---");
+    expect(result.stdout).toContain(
+      "--- fixtures/pass/memory_guard_preserve_inline/audit.shape ---"
+    );
+    expect(result.stdout).toContain(
+      'Initial conservative draft:\nmodule audit\n\ncomponent AuditStore {\n  fn reviewPurgeShape1\n    source ts("src/audit/purge.ts")\n    effects unknown'
+    );
+    expect(result.stdout).not.toContain("Candidate evidence spans:");
+    expect(result.stdout).not.toContain("src/audit/purge.ts:1-3");
+    expect(result.stdout).toContain("Human instructions:\nKeep the proposed update narrow.");
+    expect(result.stdout.endsWith("\n")).toBe(true);
+    expect(result.stderr).toBe("");
+  });
+
+  test("emits a critic prompt on stdout and advisory warnings on stderr without failing", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "shp-critic-test-"));
+    const existingShape = join(tempDir, "audit.shape");
+    const proposedShape = join(tempDir, "proposed.shape");
+    try {
+      await Promise.all([
+        writeFile(existingShape, guardedCriticShape()),
+        writeFile(proposedShape, "module audit.update\n\ncomponent AuditUpdate {\n}\n")
+      ]);
+
+      const result = await runCli([
+        "author",
+        "--changed-files",
+        "fixtures/changed/audit_purge.txt",
+        "--diff",
+        "fixtures/diffs/audit_purge.diff",
+        "--critic-prompt",
+        proposedShape,
+        "--shape-files",
+        existingShape,
+        "--snippet-files",
+        "fixtures/source/audit_purge.ts",
+        "--instructions",
+        "Review only the proposed delta."
+      ]);
+
+      expect(result.exitCode).toBe(0);
+      expect(result.stdout).toStartWith(
+        "Review this proposed Shape .shape model update before a deterministic checker runs."
+      );
+      expect(result.stdout).toContain(`--- ${existingShape} ---`);
+      expect(result.stdout).toContain("--- fixtures/source/audit_purge.ts ---");
+      expect(result.stdout).toContain(`--- ${proposedShape} ---`);
+      expect(result.stdout).toContain("Human instructions:\nReview only the proposed delta.");
+      expect(result.stderr).toContain("warning: guarded target changed without reevaluation");
+      expect(result.stderr).toContain(
+        "warning: destructive operation missing from declared effects"
+      );
+      expect(result.stderr).toContain("src/audit/purge.ts suggests HardDelete");
+      expect(result.stderr).not.toContain("src/audit/purge.ts:");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  test("keeps a clean critic review advisory-free and successful", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "shp-critic-test-"));
+    const existingShape = join(tempDir, "audit.shape");
+    const proposedShape = join(tempDir, "proposed.shape");
+    try {
+      await Promise.all([
+        writeFile(existingShape, guardedCriticShape()),
+        writeFile(proposedShape, cleanCriticProposal())
+      ]);
+
+      const result = await runCli([
+        "author",
+        "--changed-files",
+        "fixtures/changed/audit_purge.txt",
+        "--diff",
+        "fixtures/diffs/audit_purge.diff",
+        "--critic-prompt",
+        proposedShape,
+        "--shape-files",
+        existingShape
+      ]);
+
+      expect(result.exitCode).toBe(0);
+      expect(result.stdout).toContain("Proposed shape update:");
+      expect(result.stderr).toBe("");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  test("rejects conflicting or malformed critic input as usage errors", async () => {
+    const conflicting = await runCli([
+      "author",
+      "--changed-files",
+      "fixtures/missing-changed-files.txt",
+      "--component",
+      "AuditStore",
+      "--diff",
+      "fixtures/diffs/audit_purge.diff",
+      "--prompt",
+      "--critic-prompt",
+      "fixtures/missing-proposed.shape",
+      "--shape-files",
+      "fixtures/pass/append_only_append/audit.shape"
+    ]);
+    expect(conflicting.exitCode).toBe(2);
+    expect(conflicting.stderr).toContain("--prompt and --critic-prompt cannot be used together");
+    expect(conflicting.stderr).not.toContain("failed to read");
+    expect(conflicting.stdout).toBe("");
+
+    for (const [flag, value] of [
+      ["--component", "IgnoredComponent"],
+      ["--module", "ignored.module"]
+    ] as const) {
+      const ignoredDraftFlag = await runCli([
+        "author",
+        "--changed-files",
+        "fixtures/missing-changed-files.txt",
+        "--diff",
+        "fixtures/missing.diff",
+        "--critic-prompt",
+        "fixtures/missing-proposed.shape",
+        "--shape-files",
+        "fixtures/missing-existing.shape",
+        flag,
+        value
+      ]);
+      expect(ignoredDraftFlag.exitCode).toBe(2);
+      expect(ignoredDraftFlag.stderr).toContain(`${flag} cannot be used with --critic-prompt`);
+      expect(ignoredDraftFlag.stderr).not.toContain("failed to read");
+      expect(ignoredDraftFlag.stdout).toBe("");
+    }
+
+    const tempDir = await mkdtemp(join(tmpdir(), "shp-critic-test-"));
+    const proposedShape = join(tempDir, "proposed.shape");
+    try {
+      await writeFile(proposedShape, "not valid Shape");
+      const malformed = await runCli([
+        "author",
+        "--changed-files",
+        "fixtures/changed/audit_purge.txt",
+        "--diff",
+        "fixtures/diffs/audit_purge.diff",
+        "--critic-prompt",
+        proposedShape,
+        "--shape-files",
+        "fixtures/pass/append_only_append/audit.shape"
+      ]);
+
+      expect(malformed.exitCode).toBe(2);
+      expect(malformed.stderr).toContain(`error: failed to parse ${proposedShape}`);
+      expect(malformed.stderr).not.toContain("\n    at ");
+      expect(malformed.stdout).toBe("");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  test("rejects incomplete authoring prompt context without a stack trace", async () => {
+    const missingDiff = await runCli([
+      "author",
+      "--changed-files",
+      "fixtures/changed/audit_purge.txt",
+      "--component",
+      "AuditStore",
+      "--prompt",
+      "--shape-files",
+      "fixtures/pass/append_only_append/audit.shape"
+    ]);
+    expect(missingDiff.exitCode).toBe(2);
+    expect(missingDiff.stderr).toContain("--prompt requires --diff");
+    expect(missingDiff.stderr).not.toContain("at author");
+    expect(missingDiff.stdout).toBe("");
+
+    const missingShape = await runCli([
+      "author",
+      "--changed-files",
+      "fixtures/changed/audit_purge.txt",
+      "--component",
+      "AuditStore",
+      "--diff",
+      "fixtures/diffs/audit_purge.diff",
+      "--prompt"
+    ]);
+    expect(missingShape.exitCode).toBe(2);
+    expect(missingShape.stderr).toContain("--prompt requires --shape-files");
+    expect(missingShape.stderr).not.toContain("at author");
+    expect(missingShape.stdout).toBe("");
+  });
+
+  test("rejects prompt-only context flags outside prompt mode", async () => {
+    const result = await runCli([
+      "author",
+      "--changed-files",
+      "fixtures/changed/audit_purge.txt",
+      "--component",
+      "AuditStore",
+      "--shape-files",
+      "fixtures/pass/append_only_append/audit.shape"
+    ]);
+
+    expect(result.exitCode).toBe(2);
+    expect(result.stderr).toContain("--shape-files requires --prompt");
+    expect(result.stderr).not.toContain("at author");
+    expect(result.stdout).toBe("");
+  });
+
+  test("rejects invalid author flags before reading input files", async () => {
+    const result = await runCli([
+      "author",
+      "--changed-files",
+      "fixtures/missing-changed-files.txt",
+      "--component",
+      "AuditStore",
+      "--shape-files",
+      "fixtures/pass/append_only_append/audit.shape"
+    ]);
+
+    expect(result.exitCode).toBe(2);
+    expect(result.stderr).toContain("--shape-files requires --prompt");
+    expect(result.stderr).not.toContain("failed to read");
+    expect(result.stderr).not.toContain("at author");
+    expect(result.stdout).toBe("");
+  });
+
+  test("rejects empty or unreadable authoring prompt context without a stack trace", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "shp-author-test-"));
+    const emptyDiff = join(tempDir, "empty.diff");
+    const emptyChangedFiles = join(tempDir, "empty-changed.txt");
+    try {
+      await Promise.all([writeFile(emptyDiff, " \n"), writeFile(emptyChangedFiles, "\n")]);
+
+      const emptyDiffResult = await runCli([
+        "author",
+        "--changed-files",
+        "fixtures/changed/audit_purge.txt",
+        "--component",
+        "AuditStore",
+        "--diff",
+        emptyDiff,
+        "--prompt",
+        "--shape-files",
+        "fixtures/pass/append_only_append/audit.shape"
+      ]);
+      expect(emptyDiffResult.exitCode).toBe(2);
+      expect(emptyDiffResult.stderr).toContain("requires a non-empty unified diff");
+      expect(emptyDiffResult.stderr).not.toContain("\n    at ");
+      expect(emptyDiffResult.stdout).toBe("");
+
+      const emptyChangedFilesResult = await runCli([
+        "author",
+        "--changed-files",
+        emptyChangedFiles,
+        "--component",
+        "AuditStore",
+        "--diff",
+        "fixtures/diffs/audit_purge.diff",
+        "--prompt",
+        "--shape-files",
+        "fixtures/pass/append_only_append/audit.shape"
+      ]);
+      expect(emptyChangedFilesResult.exitCode).toBe(2);
+      expect(emptyChangedFilesResult.stderr).toContain("requires at least one changed file");
+      expect(emptyChangedFilesResult.stderr).not.toContain("\n    at ");
+      expect(emptyChangedFilesResult.stdout).toBe("");
+
+      const emptyShapeFilesResult = await runCli([
+        "author",
+        "--changed-files",
+        "fixtures/changed/audit_purge.txt",
+        "--component",
+        "AuditStore",
+        "--diff",
+        "fixtures/diffs/audit_purge.diff",
+        "--prompt",
+        "--shape-files",
+        " , "
+      ]);
+      expect(emptyShapeFilesResult.exitCode).toBe(2);
+      expect(emptyShapeFilesResult.stderr).toContain("--prompt requires --shape-files");
+      expect(emptyShapeFilesResult.stderr).not.toContain("\n    at ");
+      expect(emptyShapeFilesResult.stdout).toBe("");
+
+      const unreadableContextResult = await runCli([
+        "author",
+        "--changed-files",
+        "fixtures/changed/audit_purge.txt",
+        "--component",
+        "AuditStore",
+        "--diff",
+        "fixtures/diffs/audit_purge.diff",
+        "--prompt",
+        "--shape-files",
+        "fixtures/missing-author-context.shape"
+      ]);
+      expect(unreadableContextResult.exitCode).toBe(2);
+      expect(unreadableContextResult.stderr).toContain("error: failed to read");
+      expect(unreadableContextResult.stderr).toContain("fixtures/missing-author-context.shape");
+      expect(unreadableContextResult.stderr).not.toContain("\n    at ");
+      expect(unreadableContextResult.stdout).toBe("");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
   });
 
   test("generates AST JSON shape drafts with raw trace sidecars", async () => {
@@ -201,7 +669,9 @@ describe("shp CLI", () => {
     expect(result.stdout).toContain("module generated.audit");
     expect(result.stdout).toContain("component AuditPurgeModule : GeneratedCandidate");
     expect(result.stdout).toContain("GeneratedAstAnchor");
-    expect(result.stdout).toContain('storage ast.anchor("fixtures/source/audit_purge.ts:1-3")');
+    expect(result.stdout).toContain(
+      'storage ast.anchor("fixtures/source/audit_purge.ts#purgeOldEvents")'
+    );
     expect(result.stdout).not.toContain('storage ast.anchor("{\\"target\\"');
     expect(result.stdout).toContain("fingerprint ast.semantic_subtree_v1");
     expect(result.stdout).toContain("kind generated_from");
@@ -235,7 +705,9 @@ describe("shp CLI", () => {
     expect(result.stdout).toContain("module generated.audit");
     expect(result.stdout).toContain("component AuditStore : GeneratedCandidate");
     expect(result.stdout).toContain("fn append_event");
-    expect(result.stdout).toContain('source rust("fixtures/source/rust/audit_store.rs:16-18")');
+    expect(result.stdout).toContain(
+      'source rust("fixtures/source/rust/audit_store.rs#AuditStore.append_event")'
+    );
     expect(result.stdout).toContain("AuditStoreAppendEventAstAnchor");
     expect(result.stdout).toContain("kind generated_from");
     expect(result.stdout).toContain("kind calls");
@@ -726,6 +1198,61 @@ describe("shp CLI", () => {
     expect(result.stdout).toBe("");
   });
 
+  test("keeps analyzer hint and warning output stable for library fixtures", async () => {
+    const sourcePath = "fixtures/source/analyzer/prisma/destructive.ts";
+    const hints = await runCli(["analyze", sourcePath]);
+    expect(hints.exitCode).toBe(0);
+    expect(hints.stderr).toBe("");
+    expect(hints.stdout).toMatchSnapshot();
+
+    const warnings = await runCli([
+      "analyze",
+      "--shape-files",
+      "fixtures/pass/append_only_append/audit.shape",
+      sourcePath
+    ]);
+    expect(warnings.exitCode).toBe(1);
+    expect(warnings.stdout).toBe("");
+    expect(warnings.stderr).toMatchSnapshot();
+  });
+
+  test("distinguishes matching storage aliases from analyzer target mismatches", async () => {
+    const sourcePath = "fixtures/source/analyzer/sql/destructive.sql";
+    const matching = await runCli([
+      "analyze",
+      "--shape-files",
+      "fixtures/source/analyzer/declared-targets.shape",
+      sourcePath
+    ]);
+    expect(matching.exitCode).toBe(0);
+    expect(matching.stdout).toBe("Shape analyzer found no mismatches.\n");
+    expect(matching.stderr).toBe("");
+
+    const mismatch = await runCli([
+      "analyze",
+      "--shape-files",
+      "fixtures/source/analyzer/mismatched-targets.shape",
+      sourcePath
+    ]);
+    expect(mismatch.exitCode).toBe(1);
+    expect(mismatch.stdout).toBe("");
+    expect(mismatch.stderr).toMatchSnapshot();
+  });
+
+  test("scans multiline SQL while keeping comments and quoted examples silent", async () => {
+    const destructive = await runCli(["analyze", "fixtures/source/analyzer/sql/destructive.sql"]);
+    expect(destructive.exitCode).toBe(0);
+    expect(destructive.stderr).toBe("");
+    expect(destructive.stdout).toContain("HardDelete");
+    expect(destructive.stdout).toContain("Truncate");
+    expect(destructive.stdout).toContain("DropStorage");
+
+    const safe = await runCli(["analyze", "fixtures/source/analyzer/sql/safe.sql"]);
+    expect(safe.exitCode).toBe(0);
+    expect(safe.stdout).toBe("");
+    expect(safe.stderr).toBe("");
+  });
+
   test("reports missing analyzer source files without a stack trace", async () => {
     const result = await runCli(["analyze", "fixtures/source/missing.ts"]);
 
@@ -1059,6 +1586,49 @@ function isCliManifest(value: unknown): value is CliManifest {
     "shp" in bin &&
     typeof bin.shp === "string"
   );
+}
+
+function guardedCriticShape(): string {
+  return `module audit
+
+component AuditStore {
+  fn purgeOldEvents
+    source ts("src/audit/purge.ts#purgeOldEvents")
+    effects complete {
+    }
+}
+
+memory PurgeShapeGuard : RefactorConstraint<fn AuditStore.purgeOldEvents> {
+  applies_to fn AuditStore.purgeOldEvents
+  status Explained
+  confidence High
+  summary "Purging must retain the reviewed failure behavior."
+  guards { on_change require ReEvaluation<Self> }
+  who { owner AuditTeam }
+}
+`;
+}
+
+function cleanCriticProposal(): string {
+  return `module audit.update
+
+component ProposedAuditStore {
+  fn purgeOldEvents
+    source ts("src/audit/purge.ts")
+    effects complete {
+      HardDelete<AuditEvent>
+    }
+}
+
+reevaluation PurgeShapeRechecked {
+  satisfies memory audit::PurgeShapeGuard
+  outcome Confirmed
+  summary "The reviewed purge behavior remains unchanged."
+  evidence test("tests/audit/purge.test.ts")
+  reviewer AuditTeam
+  decided_on "2026-07-26"
+}
+`;
 }
 
 function cliAstJson(): unknown {

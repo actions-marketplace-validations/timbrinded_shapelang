@@ -6,7 +6,11 @@ import shape.language
 
 resource AnalyzerHint
 
+resource AnalyzerWarning
+
 resource AstAnchorFingerprint
+
+resource AuthoringAdvisory
 
 resource AuthoringPrompt
 
@@ -34,6 +38,8 @@ resource InstalledShpBinary
 
 resource InstalledShpRuntimeAssets
 
+resource LanguageServerProtocol
+
 resource LanguageSource
 
 resource ReleaseArchive
@@ -48,20 +54,41 @@ resource SourceSyntaxTree
 
 resource SystemClock
 
+resource UnifiedDiff
+
 component ShapeAnalyzer {
   owns AnalyzerHint
+  owns AnalyzerWarning
   grants Append<AnalyzerHint>
+  grants Append<AnalyzerWarning>
+  grants Read<AnalyzerHint>
   grants Read<LanguageSource>
   grants Read<NormalizedShapeReference>
   fn analyzeSourceText
     source ts("packages/shp-checker/src/analyzer.ts#analyzeSourceText")
+    description "Lexically emits advisory destructive-operation hints with quote-aware direct static targets, one hint per supported SQL list target, and conservative balanced TypeScript function anchors while excluding comments, inert literals, malformed scopes, and dynamic target guesses."
     effects complete {
       Append<AnalyzerHint>
         evidence ts("packages/shp-checker/src/analyzer.ts")
       Read<LanguageSource>
         evidence ts("packages/shp-checker/src/analyzer.ts")
+      Read<LanguageSource>
+        evidence ts("packages/shp-checker/src/analyzer-lexical.ts")
+      Read<LanguageSource>
+        evidence ts("packages/shp-checker/src/analyzer-scopes.ts")
+      Read<LanguageSource>
+        evidence ts("packages/shp-checker/src/analyzer-sql.ts")
+    }
+  fn compareAnalyzerHintsToShape
+    source ts("packages/shp-checker/src/analyzer-shape.ts#compareAnalyzerHintsToShape")
+    description "Compares advisory hints against exact function-anchored or path-scoped complete Shape effects, preserving explicit SQL quote identity and reporting ambiguity instead of unioning divergent scoped targets."
+    effects complete {
+      Append<AnalyzerWarning>
+        evidence ts("packages/shp-checker/src/analyzer-shape.ts")
+      Read<AnalyzerHint>
+        evidence ts("packages/shp-checker/src/analyzer-shape.ts")
       Read<NormalizedShapeReference>
-        evidence ts("packages/shp-checker/src/analyzer.ts")
+        evidence ts("packages/shp-checker/src/analyzer-shape.ts")
     }
 }
 
@@ -143,6 +170,7 @@ component ShapeAstGenerator {
     }
   fn generateShapeFromCodeSemanticGraph : RefactorSensitive
     source ts("packages/shp-checker/src/ast-generation-render.ts#generateShapeFromCodeSemanticGraph")
+    description "Renders deterministic semantic drafts with stable symbol or file references and fingerprinted AST anchors."
     effects complete {
       Append<GeneratedAstAnchor>
         evidence ts("packages/shp-checker/src/ast-generation-render.ts")
@@ -210,21 +238,80 @@ component ShapeAstGenerator {
 }
 
 component ShapeAuthoring {
+  owns AuthoringAdvisory
   owns AuthoringPrompt
   owns ShapeModelDraft
+  grants Append<AuthoringAdvisory>
   grants Append<AuthoringPrompt>
+  grants Append<DiagnosticText>
   grants Append<ShapeModelDraft>
+  grants Read<AnalyzerHint>
+  grants Read<AuthoringAdvisory>
   grants Read<ChangedFileList>
+  grants Read<LanguageSource>
   grants Read<PreludeMetadata>
+  grants Read<ResolvedModuleReference>
+  grants Read<ShapeSource>
+  grants Read<UnifiedDiff>
   fn buildShapeAuthorPrompt : RefactorSensitive
     source ts("packages/shp-checker/src/authoring.ts#buildShapeAuthorPrompt")
+    description "Builds conservative authoring instructions that require stable symbol or file references without line suffixes."
     effects complete {
       Append<AuthoringPrompt>
         evidence ts("packages/shp-checker/src/authoring.ts")
       Read<ChangedFileList>
         evidence ts("packages/shp-checker/src/authoring.ts")
+      Read<LanguageSource>
+        evidence ts("packages/shp-checker/src/authoring.ts")
       Read<PreludeMetadata>
         evidence ts("packages/shp-checker/src/authoring.ts")
+      Read<ShapeSource>
+        evidence ts("packages/shp-checker/src/authoring.ts")
+      Read<UnifiedDiff>
+        evidence ts("packages/shp-checker/src/authoring.ts")
+    }
+  fn buildShapeAuthoringBundle
+    source ts("packages/shp-checker/src/authoring.ts#buildShapeAuthoringBundle")
+    effects complete {
+      Append<AuthoringPrompt>
+        evidence ts("packages/shp-checker/src/authoring.ts")
+      Append<ShapeModelDraft>
+        evidence ts("packages/shp-checker/src/authoring.ts")
+      Read<ChangedFileList>
+        evidence ts("packages/shp-checker/src/authoring.ts")
+      Read<LanguageSource>
+        evidence ts("packages/shp-checker/src/authoring.ts")
+      Read<PreludeMetadata>
+        evidence ts("packages/shp-checker/src/authoring.ts")
+      Read<ShapeSource>
+        evidence ts("packages/shp-checker/src/authoring.ts")
+      Read<UnifiedDiff>
+        evidence ts("packages/shp-checker/src/authoring.ts")
+    }
+  fn buildShapeCriticPrompt : RefactorSensitive
+    source ts("packages/shp-checker/src/critic.ts#buildShapeCriticPrompt")
+    description "Builds review instructions that reject numbered Shape references and flag false certainty, missing architectural claims, and attempted final-forbid waivers."
+    effects complete {
+      Append<AuthoringPrompt>
+        evidence ts("packages/shp-checker/src/critic.ts")
+      Read<ChangedFileList>
+        evidence ts("packages/shp-checker/src/critic.ts")
+      Read<LanguageSource>
+        evidence ts("packages/shp-checker/src/critic.ts")
+      Read<PreludeMetadata>
+        evidence ts("packages/shp-checker/src/critic.ts")
+      Read<ShapeSource>
+        evidence ts("packages/shp-checker/src/critic.ts")
+      Read<UnifiedDiff>
+        evidence ts("packages/shp-checker/src/critic.ts")
+    }
+  fn formatShapeCriticAdvisories
+    source ts("packages/shp-checker/src/critic.ts#formatShapeCriticAdvisories")
+    effects complete {
+      Append<DiagnosticText>
+        evidence ts("packages/shp-checker/src/critic.ts")
+      Read<AuthoringAdvisory>
+        evidence ts("packages/shp-checker/src/critic.ts")
     }
   fn generateShapeUpdateDraft : RefactorSensitive
     source ts("packages/shp-checker/src/authoring.ts#generateShapeUpdateDraft")
@@ -233,6 +320,29 @@ component ShapeAuthoring {
         evidence ts("packages/shp-checker/src/authoring.ts")
       Read<ChangedFileList>
         evidence ts("packages/shp-checker/src/authoring.ts")
+    }
+  fn reviewShapeAuthoringProposal
+    source ts("packages/shp-checker/src/critic.ts#reviewShapeAuthoringProposal")
+    description "Builds a provider-neutral critic prompt and deterministic advisories from explicit Shape context plus added diff lines, without invoking the checker, a provider, a subprocess, or a network service."
+    effects complete {
+      Append<AuthoringAdvisory>
+        evidence ts("packages/shp-checker/src/critic.ts")
+      Append<AuthoringPrompt>
+        evidence ts("packages/shp-checker/src/critic.ts")
+      Read<AnalyzerHint>
+        evidence ts("packages/shp-checker/src/critic.ts")
+      Read<ChangedFileList>
+        evidence ts("packages/shp-checker/src/critic.ts")
+      Read<LanguageSource>
+        evidence ts("packages/shp-checker/src/critic.ts")
+      Read<PreludeMetadata>
+        evidence ts("packages/shp-checker/src/critic.ts")
+      Read<ResolvedModuleReference>
+        evidence ts("packages/shp-checker/src/module-resolution.ts#resolveModuleReference")
+      Read<ShapeSource>
+        evidence ts("packages/shp-checker/src/critic.ts")
+      Read<UnifiedDiff>
+        evidence ts("packages/shp-checker/src/critic.ts")
     }
 }
 
@@ -254,6 +364,7 @@ component ShapeEditorServices {
     }
   fn getCompletions
     source ts("packages/shp-checker/src/editor.ts#getCompletions")
+    description "Offers declarations, context-object names, prelude context types, and canonical rule prefixes including constrained forbidden paths."
     effects complete {
       Append<EditorOutput>
         evidence ts("packages/shp-checker/src/editor.ts")
@@ -264,6 +375,7 @@ component ShapeEditorServices {
     }
   fn getDefinitionLocation
     source ts("packages/shp-checker/src/editor.ts#getDefinitionLocation")
+    description "Resolves local and matching module-qualified declarations plus exact target-aware rationale and memory context references while preserving unresolved-symbol fallback."
     effects complete {
       Append<EditorOutput>
         evidence ts("packages/shp-checker/src/editor.ts")
@@ -276,6 +388,17 @@ component ShapeEditorServices {
       Append<EditorOutput>
         evidence ts("packages/shp-checker/src/editor.ts")
       Read<SemanticDiagnostics>
+        evidence ts("packages/shp-checker/src/editor.ts")
+    }
+  fn getEditorDiagnosticsForDocuments
+    source ts("packages/shp-checker/src/editor.ts#getEditorDiagnosticsForDocuments")
+    description "Checks an ordered workspace document set together so imports resolve before diagnostics are associated with their source files."
+    effects complete {
+      Append<EditorOutput>
+        evidence ts("packages/shp-checker/src/editor.ts")
+      Read<SemanticDiagnostics>
+        evidence ts("packages/shp-checker/src/editor.ts")
+      Read<ShapeSource>
         evidence ts("packages/shp-checker/src/editor.ts")
     }
   fn getHoverText
@@ -297,6 +420,7 @@ component ShapeFormatter {
   grants Update<FormattedShape>
   fn formatShapeModule : RefactorSensitive
     source ts("packages/shp-checker/src/formatter.ts#formatShapeModule")
+    description "Produces canonical declaration and member formatting, including explicit spacing and ordered kind filters for forbidden path rules."
     effects complete {
       Read<NormalizedShapeReference>
         evidence ts("packages/shp-checker/src/formatter.ts")
@@ -307,12 +431,32 @@ component ShapeFormatter {
     }
 }
 
+component ShapeLanguageServer {
+  grants Append<EditorOutput>
+  grants Read<ShapeSource>
+  fn serve
+    source ts("packages/shp-cli/src/lsp/server.ts#startShapeLanguageServer")
+    description "Adapts standard-input Language Server Protocol requests to deterministic workspace-aware editor services, with open documents overriding disk sources."
+    effects complete {
+      Append<EditorOutput>
+        evidence ts("packages/shp-cli/src/lsp/positions.ts")
+      Append<EditorOutput>
+        evidence ts("packages/shp-cli/src/lsp/server.ts")
+      Read<ShapeSource>
+        evidence ts("packages/shp-cli/src/lsp/server.ts")
+    }
+}
+
 component ShpCli {
+  grants Append<AuthoringAdvisory>
+  grants Append<AuthoringPrompt>
+  grants Append<EditorOutput>
   grants Append<GeneratedAstAnchor>
   grants Append<GeneratedAstManifest>
   grants Append<GeneratedAstTrace>
   grants Append<GeneratedCandidateEffect>
   grants Append<ShapeModelDraft>
+  grants Read<AuthoringAdvisory>
   grants Read<ChangedFileList>
   grants Read<DiagnosticText>
   grants Read<FormattedShape>
@@ -320,18 +464,30 @@ component ShpCli {
   grants Read<InstalledShpBinary>
   grants Read<InstalledShpRuntimeAssets>
   grants Read<LanguageSource>
+  grants Read<MachineReadableShapeModel>
   grants Read<ReleaseArchive>
   grants Read<ReleaseChecksumManifest>
   grants Read<ReleaseMetadata>
   grants Read<ShapeSource>
   grants Read<SystemClock>
+  grants Read<UnifiedDiff>
   grants Update<InstalledShpBinary>
   grants Update<InstalledShpRuntimeAssets>
   fn defaultShapeFiles : RefactorSensitive
     source ts("packages/shp-cli/src/shape-files.ts#defaultShapeFiles")
+    description "Recursively installs project Shape and source-controlled domain packs below shape; imports make project references explicit but do not activate discovered pack rules."
     effects complete {
       Read<ShapeSource>
         evidence ts("packages/shp-cli/src/shape-files.ts")
+    }
+  fn inspectShapeModel
+    source ts("packages/shp-cli/src/commands/inspect/impl.ts#inspect")
+    description "Loads explicit or recursively discovered Shape files and writes the versioned effective-model inspection DTO as deterministic JSON."
+    effects complete {
+      Read<MachineReadableShapeModel>
+        evidence ts("packages/shp-cli/src/commands/inspect/impl.ts#inspect")
+      Read<ShapeSource>
+        evidence ts("packages/shp-cli/src/commands/inspect/impl.ts#inspect")
     }
   fn isoToday : RefactorSensitive
     source ts("packages/shp-cli/src/freshness.ts#isoToday")
@@ -342,6 +498,14 @@ component ShpCli {
   fn main : ProtectedCheckOrder
     source ts("packages/shp-cli/src/index.ts#main")
     effects complete {
+      Append<AuthoringAdvisory>
+        evidence ts("packages/shp-cli/src/commands/author/impl.ts")
+      Append<AuthoringPrompt>
+        evidence ts("packages/shp-cli/src/commands/author/impl.ts")
+      Append<EditorOutput>
+        evidence ts("packages/shp-cli/src/commands/lsp/impl.ts")
+      Append<EditorOutput>
+        evidence ts("packages/shp-cli/src/lsp/server.ts")
       Append<GeneratedAstAnchor>
         evidence ts("packages/shp-cli/src/commands/ast/impl.ts")
       Append<GeneratedAstManifest>
@@ -352,6 +516,10 @@ component ShpCli {
         evidence ts("packages/shp-cli/src/commands/ast/impl.ts")
       Append<ShapeModelDraft>
         evidence ts("packages/shp-cli/src/commands/ast/impl.ts")
+      Append<ShapeModelDraft>
+        evidence ts("packages/shp-cli/src/commands/author/impl.ts")
+      Read<AuthoringAdvisory>
+        evidence ts("packages/shp-cli/src/commands/author/impl.ts")
       Read<ChangedFileList>
         evidence ts("packages/shp-cli/src/commands/check/impl.ts")
       Read<ChangedFileList>
@@ -382,6 +550,12 @@ component ShpCli {
         evidence ts("packages/shp-cli/src/commands/graph/command.ts")
       Read<DiagnosticText>
         evidence ts("packages/shp-cli/src/commands/graph/impl.ts")
+      Read<DiagnosticText>
+        evidence ts("packages/shp-cli/src/commands/inspect/command.ts")
+      Read<DiagnosticText>
+        evidence ts("packages/shp-cli/src/commands/inspect/impl.ts")
+      Read<DiagnosticText>
+        evidence ts("packages/shp-cli/src/commands/lsp/command.ts")
       Read<DiagnosticText>
         evidence ts("packages/shp-cli/src/commands/memory/command.ts")
       Read<DiagnosticText>
@@ -414,11 +588,26 @@ component ShpCli {
         evidence ts("packages/shp-cli/src/commands/analyze/impl.ts")
       Read<LanguageSource>
         evidence ts("packages/shp-cli/src/commands/ast/impl.ts")
+      Read<LanguageSource>
+        evidence ts("packages/shp-cli/src/commands/author/impl.ts")
+      Read<MachineReadableShapeModel>
+        evidence ts("packages/shp-cli/src/commands/inspect/impl.ts#inspect")
+      Read<ShapeSource>
+        evidence ts("packages/shp-cli/src/commands/analyze/impl.ts")
+      Read<ShapeSource>
+        evidence ts("packages/shp-cli/src/commands/author/impl.ts")
+      Read<ShapeSource>
+        evidence ts("packages/shp-cli/src/lsp/server.ts")
+      Read<ShapeSource>
+        evidence ts("packages/shp-cli/src/commands/inspect/impl.ts#inspect")
       Read<SystemClock>
         evidence ts("packages/shp-cli/src/freshness.ts")
+      Read<UnifiedDiff>
+        evidence ts("packages/shp-cli/src/commands/author/impl.ts")
     }
   fn runShapeFileCheck
     source ts("packages/shp-cli/src/check-runner.ts#runShapeFileCheck")
+    description "Runs the shared checker and routes strict failures to stderr or successful draft warnings to stdout."
     effects complete {
       Read<DiagnosticText>
         evidence ts("packages/shp-cli/src/check-runner.ts")
@@ -445,10 +634,11 @@ component ShpCli {
     }
 }
 
-relation ShapeAnalyzerUsesChecker {
-  kind calls
-  connects ShapeAnalyzer -> ShapeChecker
-  summary "AnalyzerComparison"
+relation CheckShapesWithShpCheck {
+  kind coordinated_call
+  connects ShpCli -> ShapeChecker -> ShapeParser -> ShapeModelLowerer -> ShapeRuleEngine -> ShapeBindings -> ShapeDiagnostics
+  roles { ShapeBindings as bind, ShapeChecker as orchestrate, ShapeDiagnostics as report, ShapeModelLowerer as lower, ShapeParser as parse, ShapeRuleEngine as validate, ShpCli as dispatch }
+  summary "Checking shapes with shp check across the authored validation pipeline."
 }
 
 relation ShapeAnalyzerUsesStringHelpers {
@@ -462,16 +652,34 @@ relation ShapeAstGeneratorProvidesDraft {
   connects ShapeAstGenerator -> ShapeModelDraft
 }
 
-relation ShapeAuthoringUsesChecker {
+relation ShapeAuthoringUsesAnalyzer {
   kind calls
-  connects ShapeAuthoring -> ShapeChecker
-  summary "ModelDraftValidation"
+  connects ShapeAuthoring -> ShapeAnalyzer
+  summary "CriticDestructiveHints"
+}
+
+relation ShapeAuthoringUsesModuleResolver {
+  kind calls
+  connects ShapeAuthoring -> ShapeModuleResolver
+  summary "CanonicalNamespaceResolution"
+}
+
+relation ShapeAuthoringUsesParser {
+  kind calls
+  connects ShapeAuthoring -> ShapeParser
+  summary "CriticInputParsing"
 }
 
 relation ShapeAuthoringUsesPreludeRegistry {
   kind calls
   connects ShapeAuthoring -> ShapePreludeRegistry
-  summary "PromptPreludeRules"
+  summary "PromptAndCriticPreludeRules"
+}
+
+relation ShapeAuthoringUsesStringHelpers {
+  kind calls
+  connects ShapeAuthoring -> ShapeStringHelpers
+  summary "CriticReferenceNormalization"
 }
 
 relation ShapeEditorUsesChecker {
@@ -515,6 +723,17 @@ relation ShapeFormatterUsesStringHelpers {
   summary "LiteralNormalization"
 }
 
+relation ShapeLanguageServerProvidesProtocol {
+  kind provides
+  connects ShapeLanguageServer -> LanguageServerProtocol
+}
+
+relation ShapeLanguageServerUsesEditorServices {
+  kind calls
+  connects ShapeLanguageServer -> ShapeEditorServices
+  summary "LanguageServerRequests"
+}
+
 relation ShpCliProvidesInterface {
   kind provides
   connects ShpCli -> CommandLineInterface
@@ -556,16 +775,39 @@ relation ShpCliUsesFormatter {
   summary "FormatCommand"
 }
 
+relation ShpCliUsesLanguageServer {
+  kind calls
+  connects ShpCli -> ShapeLanguageServer
+  summary "LspCommand"
+}
+
+relation ShpCliUsesModelInspection {
+  kind calls
+  connects ShpCli -> ShapeChecker
+  summary "InspectCommand"
+}
+
 rule tooling_contract_providers {
   forbid provides CanonicalShapeFormat except ShapeFormatter
   forbid provides CommandLineInterface except ShpCli
+  forbid provides LanguageServerProtocol except ShapeLanguageServer
+}
+
+rationale AnalyzerCheckerSeparation : DesignRationale<component ShapeAnalyzer> {
+  applies_to component ShapeAnalyzer
+  why AdvisoryBoundary
+  summary "The analyzer compares source hints directly with parsed Shape and remains advisory; it does not call the authoritative deterministic checker."
+  who {
+    owner ShapeMaintainers
+  }
+  evidence ts("packages/shp-checker/src/analyzer-shape.ts#compareAnalyzerHintsToShape")
 }
 
 memory AstGenerationUnknownSafety : RefactorConstraint<fn ShapeAstGenerator.generateShapeFromCodeSemanticGraph> {
   applies_to fn ShapeAstGenerator.generateShapeFromCodeSemanticGraph
   status Explained
   confidence High
-  summary "AST-derived architecture drafts must preserve uncertainty with effects unknown, include compact syntax anchors with semantic fingerprints when token evidence exists, warn instead of failing on tokenless anchors, emit candidate effect evidence only as review hints with checkable pins, and keep raw syntax traces opt-in."
+  summary "AST-derived architecture drafts must preserve uncertainty with effects unknown, use stable symbol or file references that do not churn on line-only movement, include compact syntax anchors with semantic fingerprints when token evidence exists, warn instead of failing on tokenless anchors, emit candidate effect evidence only as review hints with checkable pins, and keep raw syntax traces opt-in."
   who {
     owner ShapeMaintainers
   }
@@ -581,7 +823,7 @@ memory AuthorPromptSafetyRules : RefactorConstraint<fn ShapeAuthoring.buildShape
   applies_to fn ShapeAuthoring.buildShapeAuthorPrompt
   status Explained
   confidence High
-  summary "Authoring prompts must require evidence, explicit destructive effects, and no memory waiver for final forbids."
+  summary "Authoring prompts must require stable symbol or file evidence without line suffixes, explicit destructive effects, and no memory waiver for final forbids."
   who {
     owner ShapeMaintainers
   }
@@ -641,11 +883,27 @@ memory ClockReadAtCliBoundary : RefactorConstraint<fn ShpCli.isoToday> {
   }
 }
 
+memory CriticPromptSafetyRules : RefactorConstraint<fn ShapeAuthoring.buildShapeCriticPrompt> {
+  applies_to fn ShapeAuthoring.buildShapeCriticPrompt
+  status Explained
+  confidence High
+  summary "Critic prompts must flag unstable numbered references, omitted destructive effects, false certainty, missing reevaluations, and attempted waivers of final forbids."
+  who {
+    owner ShapeMaintainers
+  }
+  protects {
+    shape AgentReviewSafety
+  }
+  guards {
+    on_change require ReEvaluation<Self>
+  }
+}
+
 memory DefaultShapeFileDiscovery : RefactorConstraint<fn ShpCli.defaultShapeFiles> {
   applies_to fn ShpCli.defaultShapeFiles
   status Explained
   confidence High
-  summary "Default discovery loads every Shape file under the shape directory, including nested subdirectories."
+  summary "Default discovery loads every Shape file under the shape directory, including source-controlled domain packs in nested vendor directories."
   who {
     owner ShapeMaintainers
   }
@@ -661,7 +919,7 @@ memory FormatterCanonicalDiffs : RefactorConstraint<fn ShapeFormatter.formatShap
   applies_to fn ShapeFormatter.formatShapeModule
   status Explained
   confidence High
-  summary "Formatter ordering and indentation keep Shape files reviewable and stable in diffs, and nested rationale/memory grouping blocks are canonicalized to their flat members so there is one on-disk form."
+  summary "Formatter ordering and indentation keep Shape files reviewable and stable in diffs, nested rationale/memory grouping blocks are canonicalized to their flat members, and graph-rule endpoints and kind filters have one canonical on-disk form."
   who {
     owner ShapeMaintainers
   }
@@ -698,12 +956,42 @@ reevaluation AstGenerationDraftSafetyRechecked {
   evidence test("packages/shp-checker/src/ast-generation.test.ts")
 }
 
+reevaluation AstGenerationStableReferencesRechecked {
+  satisfies memory AstGenerationUnknownSafety
+  outcome Confirmed
+  summary "Generated semantic drafts now use qualified symbol references for named declarations and file-only fallbacks for anonymous nodes; line-only span shifts remain byte-identical while semantic fingerprints and review pins stay intact."
+  reviewer ShapeMaintainers
+  decided_on "2026-07-27"
+  evidence test("packages/shp-checker/src/ast-generation.test.ts")
+}
+
+reevaluation AuthorPromptPrDiffWorkflowRechecked {
+  satisfies memory AuthorPromptSafetyRules
+  outcome Confirmed
+  summary "PR-diff prompt bundles keep context path-labeled, preserve file-scoped drafts until stable symbol evidence exists, reject numbered references, and instruct the authoring agent not to use human instructions to waive final forbids."
+  reviewer ShapeMaintainers
+  decided_on "2026-07-27"
+  evidence md("docs-site/src/content/docs/inside-shape/formatter-editor-authoring.md")
+  evidence md("docs-site/src/content/docs/reference/cli.md")
+  evidence test("packages/shp-checker/src/authoring.test.ts")
+  evidence test("packages/shp-cli/src/index.test.ts")
+}
+
 reevaluation AuthorPromptPreludeRechecked {
   satisfies memory AuthorPromptSafetyRules
   outcome Confirmed
   summary "Author prompts now derive final-forbid, context, and relation-kind guidance from the shared prelude registry."
   reviewer ShapeMaintainers
   decided_on "2026-05-20"
+  evidence test("packages/shp-checker/src/authoring.test.ts")
+}
+
+reevaluation AuthorPromptStableReferencesRechecked {
+  satisfies memory AuthorPromptSafetyRules
+  outcome Confirmed
+  summary "Author and critic prompts now require stable symbol or file-only source and evidence references and explicitly reject line-number suffixes."
+  reviewer ShapeMaintainers
+  decided_on "2026-07-27"
   evidence test("packages/shp-checker/src/authoring.test.ts")
 }
 
@@ -725,6 +1013,16 @@ reevaluation CliAstOutputModesRechecked {
   evidence test("packages/shp-cli/src/index.test.ts")
 }
 
+reevaluation CliAuthorPromptDispatchRechecked {
+  satisfies memory CliCommandDispatchOrder
+  outcome Confirmed
+  summary "Author prompt mode validates required context before output, treats diff input as prompt-only context, rejects prompt-only flags in draft mode, and leaves the byte-compatible file-scoped draft dispatch unchanged."
+  reviewer ShapeMaintainers
+  decided_on "2026-07-27"
+  evidence md("docs-site/src/content/docs/reference/cli.md")
+  evidence test("packages/shp-cli/src/index.test.ts")
+}
+
 reevaluation CliCommandErrorsRechecked {
   satisfies memory CliCommandDispatchOrder
   outcome Confirmed
@@ -732,6 +1030,35 @@ reevaluation CliCommandErrorsRechecked {
   reviewer ShapeMaintainers
   decided_on "2026-05-20"
   evidence test("packages/shp-cli/src/index.test.ts")
+}
+
+reevaluation CliCriticDispatchRechecked {
+  satisfies memory CliCommandDispatchOrder
+  outcome Confirmed
+  summary "Critic mode is an explicit dispatch variant that rejects draft-only component and module flags before reading files, validates diff and Shape context, routes prompts to stdout and advisories to stderr, and leaves checker acceptance as a later gate."
+  reviewer ShapeMaintainers
+  decided_on "2026-07-27"
+  evidence md("docs-site/src/content/docs/reference/cli.md")
+  evidence test("packages/shp-cli/src/index.test.ts")
+}
+
+reevaluation CliInspectDispatchRechecked {
+  satisfies memory CliCommandDispatchOrder
+  outcome Confirmed
+  summary "The inspect command uses the normal Stricli dispatch path, requires an explicit JSON mode, reuses recursive Shape discovery and canonical checker lowering, and keeps stdout machine-readable."
+  reviewer ShapeMaintainers
+  decided_on "2026-08-19"
+  evidence md("docs-site/src/content/docs/reference/cli.md")
+  evidence test("packages/shp-cli/src/index.test.ts")
+}
+
+reevaluation CliLspDispatchRechecked {
+  satisfies memory CliCommandDispatchOrder
+  outcome Confirmed
+  summary "The lsp command uses the same checker, formatter, and editor helper semantics through a standard-input protocol adapter, with wire-level tests covering dispatch."
+  reviewer ShapeMaintainers
+  decided_on "2026-07-26"
+  evidence test("packages/shp-cli/src/lsp/server.test.ts")
 }
 
 reevaluation CliUpdateDispatchRechecked {
@@ -761,6 +1088,27 @@ reevaluation CliUpdateHelpIdentityRechecked {
   evidence test("packages/shp-cli/src/update.test.ts")
 }
 
+reevaluation CriticPromptAdvisoryPassRechecked {
+  satisfies memory CriticPromptSafetyRules
+  outcome Confirmed
+  summary "The critic combines explicit prompt context with deterministic guarded-target and destructive-effect advisories, shares canonical namespace precedence with checker lowering without calling the checker, and omits diff line coordinates from advisory evidence."
+  reviewer ShapeMaintainers
+  decided_on "2026-07-27"
+  evidence md("docs-site/src/content/docs/inside-shape/formatter-editor-authoring.md")
+  evidence test("packages/shp-checker/src/checker.test.ts")
+  evidence test("packages/shp-checker/src/critic.test.ts")
+}
+
+reevaluation CriticPromptPrDiffWorkflowRechecked {
+  satisfies memory CriticPromptSafetyRules
+  outcome Confirmed
+  summary "The critic checklist rejects numbered references, false complete effects, missing structural relations or reevaluations, and attempts to justify final forbidden effects."
+  reviewer ShapeMaintainers
+  decided_on "2026-07-27"
+  evidence md("docs-site/src/content/docs/inside-shape/formatter-editor-authoring.md")
+  evidence test("packages/shp-checker/src/authoring.test.ts")
+}
+
 reevaluation DefaultShapeDiscoveryRechecked {
   satisfies memory DefaultShapeFileDiscovery
   outcome Confirmed
@@ -768,6 +1116,27 @@ reevaluation DefaultShapeDiscoveryRechecked {
   reviewer ShapeMaintainers
   decided_on "2026-05-20"
   evidence test("packages/shp-cli/src/index.test.ts")
+}
+
+reevaluation ForbiddenPathFormattingRechecked {
+  satisfies memory FormatterCanonicalDiffs
+  outcome Confirmed
+  summary "Forbidden path members round-trip to one spaced endpoint arrow and explicit ordered kind filter, while editor completions expose the same canonical rule prefix."
+  reviewer ShapeMaintainers
+  decided_on "2026-07-26"
+  evidence md("docs-site/src/content/docs/inside-shape/formatter-editor-authoring.md")
+  evidence test("packages/shp-checker/src/editor.test.ts")
+  evidence test("packages/shp-checker/src/formatter.test.ts")
+}
+
+reevaluation ForbiddenPathReservedWordRechecked {
+  satisfies memory AstGenerationUnknownSafety
+  outcome Confirmed
+  summary "The AST generator escapes source identifiers named path now that path is reserved, without changing conservative unknown-effect generation or anchor behavior."
+  reviewer ShapeMaintainers
+  decided_on "2026-07-26"
+  evidence test("packages/shp-checker/src/behavioural/ast-generation-behaviour.test.ts")
+  evidence test("packages/shp-checker/src/checker.guard-syntax.test.ts")
 }
 
 reevaluation FormatterSharedStringHelpersRechecked {
@@ -787,4 +1156,14 @@ reevaluation UpdateRuntimeAssetsRechecked {
   decided_on "2026-05-28"
   evidence test("packages/shp-cli/src/update.test.ts")
   evidence ts("packages/shp-cli/src/commands/update/impl.ts")
+}
+
+attest no_shape_change {
+  source md("docs-site/src/content/docs/inside-shape/formatter-editor-authoring.md")
+  reason "Documents the diff-aware authoring bundle, file-or-symbol reference policy, and provider-neutral prompt handoff modeled above; the DocsSite architecture is unchanged."
+}
+
+attest no_shape_change {
+  source md("docs-site/src/content/docs/reference/cli.md")
+  reason "Documents shp author prompt options and the no-numbered-reference boundary; the command remains part of the existing ShpCli interface modeled above."
 }
