@@ -220,6 +220,17 @@ export type SemanticDiagnostic =
       causedBy: string[];
     }
   | {
+      kind: "guarded_source_changed";
+      guardKind: ContextKind;
+      guard: string;
+      targetKind: TargetKind;
+      target: string;
+      changedFile: string;
+      missingReevaluation: string;
+      filePath?: string;
+      causedBy: string[];
+    }
+  | {
       kind: "invalid_reevaluation";
       name: string;
       reason: string;
@@ -252,6 +263,35 @@ export type SemanticDiagnostic =
       reason: string;
       filePath?: string;
       causedBy: string[];
+    }
+  | {
+      kind: "invalid_implementation";
+      name: string;
+      reason: string;
+      filePath?: string;
+      causedBy: string[];
+    }
+  | {
+      kind: "stale_attestation";
+      attestationKind: string;
+      path: string;
+      filePath?: string;
+      causedBy: string[];
+    }
+  | {
+      kind: "missing_cited_path";
+      path: string;
+      filePath?: string;
+      causedBy: string[];
+    }
+  | {
+      kind: "rule_loosening";
+      /** What the change did to the rule, completing "This change ...". */
+      edit: string;
+      /** The errors the model reports once that edit is reverted to the base. */
+      silenced: SemanticDiagnostic[];
+      filePath?: string;
+      causedBy: string[];
     };
 
 export type ShapeDiagnostic = ParseDiagnostic | SemanticDiagnostic;
@@ -269,13 +309,36 @@ export type CheckOptions = {
    * Every other parse and semantic diagnostic remains blocking.
    */
   allowUnknownEffects?: boolean;
+  /**
+   * The model at the change's comparison base, such as the merge base of a pull
+   * request. When set, an attestation satisfies coverage or bindings only if no
+   * attestation with the same kind, path, and reason exists in the base, and
+   * attestations identical to the base are reported as stale warnings. When
+   * absent, an attestation counts when its declaring `.shape` file is in the
+   * changed-file input.
+   */
+  baseModules?: ShapeModule[] | CheckModuleInput[];
+  /**
+   * Requires `baseModules`. Reverts each edit to the rule layer (traits, rules,
+   * design memory, rationale, implementations, bindings, roles, policies, and the
+   * trait lists on resources, components, and functions) to its base version and
+   * checks again; an edit that silences an error is reported as
+   * `rule_loosening`. Only `checkShapeModules` and `checkShapeFiles` read it.
+   */
+  checkLoosening?: boolean;
   changedFiles?: string[];
   enforceBindings?: boolean;
   includeFacts?: boolean;
   /**
+   * Every file in the repository, relative to `repoRoot`. When set, each source
+   * and evidence path the model cites (attestation sources excepted) must be in
+   * this list, so a renamed or deleted file cannot leave a dangling citation.
+   */
+  repositoryFiles?: string[];
+  /**
    * Repository root used to normalize absolute changed-file and provenance
-   * paths before coverage and binding matching. Defaults at the public checker
-   * boundary.
+   * paths before coverage and binding matching. Defaults to the current working
+   * directory.
    */
   repoRoot?: string;
   /**
@@ -289,6 +352,20 @@ export type CheckOptions = {
 
 export type NormalizedCheckOptions = CheckOptions & {
   repoRoot: string;
+  /** Present only when `baseModules` is set. */
+  base?: BaseModel;
+};
+
+/** What checks need from the base model, derived once from `baseModules`. */
+export type BaseModel = {
+  /** Identity keys of every attestation in the base. */
+  attestationKeys: ReadonlySet<string>;
+  /** Each base `.shape` file's source with its attestations removed. */
+  attestationFreeTexts: ReadonlyMap<string, string>;
+  /** Identity keys of every reevaluation in the base. */
+  reevaluationKeys: ReadonlySet<string>;
+  /** `kind:name` of every rationale and memory in the base. */
+  contextKeys: ReadonlySet<string>;
 };
 
 export type Fact =
@@ -603,8 +680,9 @@ export type ReevaluationInfo = {
   provenance: Provenance;
 };
 
-// Observed changes are modelled by memory-guards as ChangeTrigger; the checker
-// emits them while lowering `change` declarations.
+// Observed changes use the ChangeTrigger shape from shape-domain.ts that
+// memory-guards matches against; the checker emits them while lowering `change`
+// declarations.
 export type ChangeEvent = ChangeTrigger;
 
 export type FunctionInfo = {
@@ -744,6 +822,12 @@ export type Hypergraph = {
 
 export type Model = {
   modules: Map<string, ModuleInfo>;
+  /**
+   * Each input file's source with its attestations removed, by file path. Kept
+   * per file because module names are optional and may repeat. A module built
+   * in code has no source text and no entry.
+   */
+  attestationFreeTexts: Map<string, string>;
   declarations: DeclarationIndex;
   resources: Map<string, ResourceInfo>;
   traits: Map<string, TraitInfo>;

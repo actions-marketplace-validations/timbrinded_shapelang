@@ -8,12 +8,12 @@ trait GeneratedCandidate {
 
 resource LowererModuleLowerShapeModulesAstAnchor : GeneratedAstAnchor {
   storage ast.anchor("packages/shp-checker/src/checker/lowerer.ts#lowerShapeModules")
-  fingerprint ast.semantic_subtree_v1("sha256:6df6c92d3bb9f93a6967a365086ec90fb7d3019b1273329ded7b1b5158a773f2")
+  fingerprint ast.semantic_subtree_v1("sha256:296d23d1a45a4b8bcaa88f1930ef8456f072dc1f225c0011f63c2b56061dcd42")
 }
 
 resource LowererModuleNormalizeModuleInputsAstAnchor : GeneratedAstAnchor {
   storage ast.anchor("packages/shp-checker/src/checker/lowerer.ts#normalizeModuleInputs")
-  fingerprint ast.semantic_subtree_v1("sha256:e25cf4d3b940a9b13cf11da1be23fdfd47a6ecd79380b37fbb28ecb79b30733b")
+  fingerprint ast.semantic_subtree_v1("sha256:602d98d4b99ae1a6d87e05db5f009a4a43fcd10487763b71cbcb9ffc1a8f6e61")
 }
 
 resource LowererModuleRebuildShapeUpdatePathsAstAnchor : GeneratedAstAnchor {
@@ -37,7 +37,7 @@ relation LowererModuleLowerShapeModulesGeneratedFromLowererModuleLowerShapeModul
   kind generated_from
   connects LowererModule -> LowererModuleLowerShapeModulesAstAnchor
   roles { LowererModule as generated, LowererModuleLowerShapeModulesAstAnchor as syntax }
-  expects LowererModuleLowerShapeModulesAstAnchor fingerprint ast.semantic_subtree_v1("sha256:6df6c92d3bb9f93a6967a365086ec90fb7d3019b1273329ded7b1b5158a773f2")
+  expects LowererModuleLowerShapeModulesAstAnchor fingerprint ast.semantic_subtree_v1("sha256:296d23d1a45a4b8bcaa88f1930ef8456f072dc1f225c0011f63c2b56061dcd42")
   summary "fn LowererModule.lowerShapeModules generated from typescript function_declaration at packages/shp-checker/src/checker/lowerer.ts#lowerShapeModules."
 }
 
@@ -45,7 +45,7 @@ relation LowererModuleNormalizeModuleInputsGeneratedFromLowererModuleNormalizeMo
   kind generated_from
   connects LowererModule -> LowererModuleNormalizeModuleInputsAstAnchor
   roles { LowererModule as generated, LowererModuleNormalizeModuleInputsAstAnchor as syntax }
-  expects LowererModuleNormalizeModuleInputsAstAnchor fingerprint ast.semantic_subtree_v1("sha256:e25cf4d3b940a9b13cf11da1be23fdfd47a6ecd79380b37fbb28ecb79b30733b")
+  expects LowererModuleNormalizeModuleInputsAstAnchor fingerprint ast.semantic_subtree_v1("sha256:602d98d4b99ae1a6d87e05db5f009a4a43fcd10487763b71cbcb9ffc1a8f6e61")
   summary "fn LowererModule.normalizeModuleInputs generated from typescript function_declaration at packages/shp-checker/src/checker/lowerer.ts#normalizeModuleInputs."
 }
 

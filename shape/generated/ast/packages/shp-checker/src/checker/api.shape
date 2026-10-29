@@ -8,7 +8,7 @@ trait GeneratedCandidate {
 
 resource ApiModuleCheckLoweredShapeModelAstAnchor : GeneratedAstAnchor {
   storage ast.anchor("packages/shp-checker/src/checker/api.ts#checkLoweredShapeModel")
-  fingerprint ast.semantic_subtree_v1("sha256:87554ab90db40fa6b5b40374b028379476f774dab4ed1d4741aa2f2fecb84fd2")
+  fingerprint ast.semantic_subtree_v1("sha256:84d9520e776e730669aa84f38a06e0dabac4292c44eb9abe9950aaa95d15418c")
 }
 
 resource ApiModuleCheckShapeFilesAstAnchor : GeneratedAstAnchor {
@@ -18,7 +18,7 @@ resource ApiModuleCheckShapeFilesAstAnchor : GeneratedAstAnchor {
 
 resource ApiModuleCheckShapeModulesAstAnchor : GeneratedAstAnchor {
   storage ast.anchor("packages/shp-checker/src/checker/api.ts#checkShapeModules")
-  fingerprint ast.semantic_subtree_v1("sha256:ea94ab87a617ca3646fb81fb5643f19df279369ad80fda017e2d271200bf632f")
+  fingerprint ast.semantic_subtree_v1("sha256:da9d04d4b3fb02649d02cc1cd90c4f0e33af7b79dcafdfa795b50cd913545170")
 }
 
 resource ApiModuleCompareFactsAstAnchor : GeneratedAstAnchor {
@@ -26,9 +26,29 @@ resource ApiModuleCompareFactsAstAnchor : GeneratedAstAnchor {
   fingerprint ast.semantic_subtree_v1("sha256:69b96d4f8259696122177769d3faf8b1eee05dc5cd0d0a1f6e4dd5746b2d8988")
 }
 
+resource ApiModuleIsSemanticAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor("packages/shp-checker/src/checker/api.ts#isSemantic")
+  fingerprint ast.semantic_subtree_v1("sha256:e100a32a9dd67fea4213cf16a04f3d18f0c02218b6f44aa8c974ea2e226551e5")
+}
+
+resource ApiModuleIsWarningAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor("packages/shp-checker/src/checker/api.ts#isWarning")
+  fingerprint ast.semantic_subtree_v1("sha256:58e055555e5bf198036447c9c0c1d70ce80451c6fdfb37755f710fa12f4bece3")
+}
+
 resource ApiModuleNormalizeCheckOptionsAstAnchor : GeneratedAstAnchor {
   storage ast.anchor("packages/shp-checker/src/checker/api.ts#normalizeCheckOptions")
-  fingerprint ast.semantic_subtree_v1("sha256:29d550778914f05c80b6f798af4c08f1b4106c0293bfd7037a0a037b09f45488")
+  fingerprint ast.semantic_subtree_v1("sha256:0993addc3319e070e9ba4f7426d5bba359baeedae20f34d6a9cd05a7149d023a")
+}
+
+resource ApiModuleStaleAttestationPrunerAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor("packages/shp-checker/src/checker/api.ts#staleAttestationPruner")
+  fingerprint ast.semantic_subtree_v1("sha256:74fcfcf5f8589322a672fb1cbd29eb92045c058e5772a8c63b2c9bce3c5a815f")
+}
+
+resource ApiModuleSummarizeBaseModelAstAnchor : GeneratedAstAnchor {
+  storage ast.anchor("packages/shp-checker/src/checker/api.ts#summarizeBaseModel")
+  fingerprint ast.semantic_subtree_v1("sha256:9fd96eeacd92a32fa705e7ebf12bc97ff6e360f8c3a539c38f2d44b62286c908")
 }
 
 component ApiModule : GeneratedCandidate {
@@ -44,8 +64,20 @@ component ApiModule : GeneratedCandidate {
   fn compareFacts
     source ts("packages/shp-checker/src/checker/api.ts#compareFacts")
     effects unknown
+  fn isSemantic
+    source ts("packages/shp-checker/src/checker/api.ts#isSemantic")
+    effects unknown
+  fn isWarning
+    source ts("packages/shp-checker/src/checker/api.ts#isWarning")
+    effects unknown
   fn normalizeCheckOptions
     source ts("packages/shp-checker/src/checker/api.ts#normalizeCheckOptions")
+    effects unknown
+  fn staleAttestationPruner
+    source ts("packages/shp-checker/src/checker/api.ts#staleAttestationPruner")
+    effects unknown
+  fn summarizeBaseModel
+    source ts("packages/shp-checker/src/checker/api.ts#summarizeBaseModel")
     effects unknown
 }
 
@@ -53,7 +85,7 @@ relation ApiModuleCheckLoweredShapeModelGeneratedFromApiModuleCheckLoweredShapeM
   kind generated_from
   connects ApiModule -> ApiModuleCheckLoweredShapeModelAstAnchor
   roles { ApiModule as generated, ApiModuleCheckLoweredShapeModelAstAnchor as syntax }
-  expects ApiModuleCheckLoweredShapeModelAstAnchor fingerprint ast.semantic_subtree_v1("sha256:87554ab90db40fa6b5b40374b028379476f774dab4ed1d4741aa2f2fecb84fd2")
+  expects ApiModuleCheckLoweredShapeModelAstAnchor fingerprint ast.semantic_subtree_v1("sha256:84d9520e776e730669aa84f38a06e0dabac4292c44eb9abe9950aaa95d15418c")
   summary "fn ApiModule.checkLoweredShapeModel generated from typescript function_declaration at packages/shp-checker/src/checker/api.ts#checkLoweredShapeModel."
 }
 
@@ -69,7 +101,7 @@ relation ApiModuleCheckShapeModulesGeneratedFromApiModuleCheckShapeModulesAstAnc
   kind generated_from
   connects ApiModule -> ApiModuleCheckShapeModulesAstAnchor
   roles { ApiModule as generated, ApiModuleCheckShapeModulesAstAnchor as syntax }
-  expects ApiModuleCheckShapeModulesAstAnchor fingerprint ast.semantic_subtree_v1("sha256:ea94ab87a617ca3646fb81fb5643f19df279369ad80fda017e2d271200bf632f")
+  expects ApiModuleCheckShapeModulesAstAnchor fingerprint ast.semantic_subtree_v1("sha256:da9d04d4b3fb02649d02cc1cd90c4f0e33af7b79dcafdfa795b50cd913545170")
   summary "fn ApiModule.checkShapeModules generated from typescript function_declaration at packages/shp-checker/src/checker/api.ts#checkShapeModules."
 }
 
@@ -81,12 +113,44 @@ relation ApiModuleCompareFactsGeneratedFromApiModuleCompareFactsAstAnchor {
   summary "fn ApiModule.compareFacts generated from typescript function_declaration at packages/shp-checker/src/checker/api.ts#compareFacts."
 }
 
+relation ApiModuleIsSemanticGeneratedFromApiModuleIsSemanticAstAnchor {
+  kind generated_from
+  connects ApiModule -> ApiModuleIsSemanticAstAnchor
+  roles { ApiModule as generated, ApiModuleIsSemanticAstAnchor as syntax }
+  expects ApiModuleIsSemanticAstAnchor fingerprint ast.semantic_subtree_v1("sha256:e100a32a9dd67fea4213cf16a04f3d18f0c02218b6f44aa8c974ea2e226551e5")
+  summary "fn ApiModule.isSemantic generated from typescript function_declaration at packages/shp-checker/src/checker/api.ts#isSemantic."
+}
+
+relation ApiModuleIsWarningGeneratedFromApiModuleIsWarningAstAnchor {
+  kind generated_from
+  connects ApiModule -> ApiModuleIsWarningAstAnchor
+  roles { ApiModule as generated, ApiModuleIsWarningAstAnchor as syntax }
+  expects ApiModuleIsWarningAstAnchor fingerprint ast.semantic_subtree_v1("sha256:58e055555e5bf198036447c9c0c1d70ce80451c6fdfb37755f710fa12f4bece3")
+  summary "fn ApiModule.isWarning generated from typescript function_declaration at packages/shp-checker/src/checker/api.ts#isWarning."
+}
+
 relation ApiModuleNormalizeCheckOptionsGeneratedFromApiModuleNormalizeCheckOptionsAstAnchor {
   kind generated_from
   connects ApiModule -> ApiModuleNormalizeCheckOptionsAstAnchor
   roles { ApiModule as generated, ApiModuleNormalizeCheckOptionsAstAnchor as syntax }
-  expects ApiModuleNormalizeCheckOptionsAstAnchor fingerprint ast.semantic_subtree_v1("sha256:29d550778914f05c80b6f798af4c08f1b4106c0293bfd7037a0a037b09f45488")
+  expects ApiModuleNormalizeCheckOptionsAstAnchor fingerprint ast.semantic_subtree_v1("sha256:0993addc3319e070e9ba4f7426d5bba359baeedae20f34d6a9cd05a7149d023a")
   summary "fn ApiModule.normalizeCheckOptions generated from typescript function_declaration at packages/shp-checker/src/checker/api.ts#normalizeCheckOptions."
+}
+
+relation ApiModuleStaleAttestationPrunerGeneratedFromApiModuleStaleAttestationPrunerAstAnchor {
+  kind generated_from
+  connects ApiModule -> ApiModuleStaleAttestationPrunerAstAnchor
+  roles { ApiModule as generated, ApiModuleStaleAttestationPrunerAstAnchor as syntax }
+  expects ApiModuleStaleAttestationPrunerAstAnchor fingerprint ast.semantic_subtree_v1("sha256:74fcfcf5f8589322a672fb1cbd29eb92045c058e5772a8c63b2c9bce3c5a815f")
+  summary "fn ApiModule.staleAttestationPruner generated from typescript function_declaration at packages/shp-checker/src/checker/api.ts#staleAttestationPruner."
+}
+
+relation ApiModuleSummarizeBaseModelGeneratedFromApiModuleSummarizeBaseModelAstAnchor {
+  kind generated_from
+  connects ApiModule -> ApiModuleSummarizeBaseModelAstAnchor
+  roles { ApiModule as generated, ApiModuleSummarizeBaseModelAstAnchor as syntax }
+  expects ApiModuleSummarizeBaseModelAstAnchor fingerprint ast.semantic_subtree_v1("sha256:9fd96eeacd92a32fa705e7ebf12bc97ff6e360f8c3a539c38f2d44b62286c908")
+  summary "fn ApiModule.summarizeBaseModel generated from typescript function_declaration at packages/shp-checker/src/checker/api.ts#summarizeBaseModel."
 }
 
 implementation ApiModuleImpl {

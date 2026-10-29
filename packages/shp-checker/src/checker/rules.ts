@@ -9,9 +9,10 @@ import {
   checkRequiredContext,
   checkRequiredDescriptions
 } from "./rules/context.ts";
-import { checkCoverage } from "./rules/coverage.ts";
+import { checkCoverage, checkStaleAttestations } from "./rules/coverage.ts";
+import { checkCitedPaths } from "./rules/paths.ts";
 import { checkCandidateEffectFingerprints, checkFunctions } from "./rules/functions.ts";
-import { checkFreshness, checkGuardedChanges } from "./rules/guards.ts";
+import { checkFreshness, checkGuardedChanges, checkGuardedSources } from "./rules/guards.ts";
 import { checkResolvedNames } from "./rules/names.ts";
 import {
   checkFingerprintExpectations,
@@ -23,10 +24,12 @@ import {
 export { checkBindings } from "./rules/coverage.ts";
 
 /**
- * The deterministic order semantic checks run in. checkShapeModules flattens
- * this list (then appends binding enforcement, which CheckOptions gates), so the
- * order here is the single source of truth and is covered by tests. Freshness
- * and coverage read CheckOptions; every other check ignores its second argument.
+ * The deterministic order semantic checks run in. runSemanticChecks flattens
+ * this list and the checker API appends binding enforcement (which CheckOptions
+ * gates) after it, so the order here is the single source of truth and is
+ * covered by tests. Guarded-source, freshness, coverage, stale-attestation, and
+ * cited-path checks read CheckOptions; every other check ignores its second
+ * argument.
  */
 export const SEMANTIC_CHECKS: ReadonlyArray<
   (model: Model, options: NormalizedCheckOptions) => SemanticDiagnostic[]
@@ -40,12 +43,18 @@ export const SEMANTIC_CHECKS: ReadonlyArray<
   (model) => checkRequiredDescriptions(model),
   (model) => checkReevaluations(model),
   (model) => checkGuardedChanges(model),
+  (model, options) =>
+    checkGuardedSources(model, options.changedFiles ?? [], options.repoRoot, options.base),
   (model, options) => (options.freshnessDate ? checkFreshness(model, options.freshnessDate) : []),
   (model) => checkFunctions(model),
   (model) => checkProvidesRules(model),
   (model) => checkForbiddenPaths(model),
   (model) => checkHypercycles(model),
-  (model, options) => checkCoverage(model, options.changedFiles ?? [], options.repoRoot)
+  (model, options) =>
+    checkCoverage(model, options.changedFiles ?? [], options.repoRoot, options.base),
+  (model, options) => (options.base ? checkStaleAttestations(model, options.base) : []),
+  (model, options) =>
+    options.repositoryFiles ? checkCitedPaths(model, options.repositoryFiles, options.repoRoot) : []
 ];
 
 export function runSemanticChecks(

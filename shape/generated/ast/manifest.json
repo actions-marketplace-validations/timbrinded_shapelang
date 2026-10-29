@@ -3,6 +3,13 @@
   "generatedAt": "deterministic",
   "entries": [
     {
+      "module": "shape.generated.ast.github.scripts.check_loosening_rationale",
+      "path": "shape/generated/ast/.github/scripts/check-loosening-rationale.shape",
+      "sources": [
+        ".github/scripts/check-loosening-rationale.mjs"
+      ]
+    },
+    {
       "module": "shape.generated.ast.github.scripts.run_claude_skill",
       "path": "shape/generated/ast/.github/scripts/run-claude-skill.shape",
       "sources": [
@@ -28,55 +35,6 @@
       "path": "shape/generated/ast/docs-site/astro.config.shape",
       "sources": [
         "docs-site/astro.config.mjs"
-      ]
-    },
-    {
-      "module": "shape.generated.ast.docs_site.scripts.infographics.concepts",
-      "path": "shape/generated/ast/docs-site/scripts/infographics/concepts.shape",
-      "sources": [
-        "docs-site/scripts/infographics/concepts.mjs"
-      ]
-    },
-    {
-      "module": "shape.generated.ast.docs_site.scripts.infographics.diagram_runtime",
-      "path": "shape/generated/ast/docs-site/scripts/infographics/diagram-runtime.shape",
-      "sources": [
-        "docs-site/scripts/infographics/diagram-runtime.js"
-      ]
-    },
-    {
-      "module": "shape.generated.ast.docs_site.scripts.infographics.frame_template",
-      "path": "shape/generated/ast/docs-site/scripts/infographics/frame-template.shape",
-      "sources": [
-        "docs-site/scripts/infographics/frame-template.mjs"
-      ]
-    },
-    {
-      "module": "shape.generated.ast.docs_site.scripts.infographics.frames",
-      "path": "shape/generated/ast/docs-site/scripts/infographics/frames.shape",
-      "sources": [
-        "docs-site/scripts/infographics/frames.mjs"
-      ]
-    },
-    {
-      "module": "shape.generated.ast.docs_site.scripts.infographics.generate_icons",
-      "path": "shape/generated/ast/docs-site/scripts/infographics/generate-icons.shape",
-      "sources": [
-        "docs-site/scripts/infographics/generate-icons.mjs"
-      ]
-    },
-    {
-      "module": "shape.generated.ast.docs_site.scripts.infographics.icons",
-      "path": "shape/generated/ast/docs-site/scripts/infographics/icons.shape",
-      "sources": [
-        "docs-site/scripts/infographics/icons.js"
-      ]
-    },
-    {
-      "module": "shape.generated.ast.docs_site.scripts.infographics.render",
-      "path": "shape/generated/ast/docs-site/scripts/infographics/render.shape",
-      "sources": [
-        "docs-site/scripts/infographics/render.mjs"
       ]
     },
     {
@@ -311,6 +269,13 @@
       ]
     },
     {
+      "module": "shape.generated.ast.fixtures.generated_source.swift.architecture",
+      "path": "shape/generated/ast/fixtures/source/swift/architecture.shape",
+      "sources": [
+        "fixtures/source/swift/architecture.swift"
+      ]
+    },
+    {
       "module": "shape.generated.ast.packages.shp_checker.src.analyzer_lexical",
       "path": "shape/generated/ast/packages/shp-checker/src/analyzer-lexical.shape",
       "sources": [
@@ -367,13 +332,6 @@
       ]
     },
     {
-      "module": "shape.generated.ast.packages.shp_checker.src.ast_generation_core",
-      "path": "shape/generated/ast/packages/shp-checker/src/ast-generation-core.shape",
-      "sources": [
-        "packages/shp-checker/src/ast-generation-core.ts"
-      ]
-    },
-    {
       "module": "shape.generated.ast.packages.shp_checker.src.ast_generation_fingerprints",
       "path": "shape/generated/ast/packages/shp-checker/src/ast-generation-fingerprints.shape",
       "sources": [
@@ -420,6 +378,20 @@
       "path": "shape/generated/ast/packages/shp-checker/src/ast-generation-source.shape",
       "sources": [
         "packages/shp-checker/src/ast-generation-source.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.packages.shp_checker.src.ast_generation_swift_test",
+      "path": "shape/generated/ast/packages/shp-checker/src/ast-generation-swift.test.shape",
+      "sources": [
+        "packages/shp-checker/src/ast-generation-swift.test.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.packages.shp_checker.src.ast_generation_swift",
+      "path": "shape/generated/ast/packages/shp-checker/src/ast-generation-swift.shape",
+      "sources": [
+        "packages/shp-checker/src/ast-generation-swift.ts"
       ]
     },
     {
@@ -521,13 +493,6 @@
       ]
     },
     {
-      "module": "shape.generated.ast.packages.shp_checker.src.behavioural.fingerprint_matrix_test",
-      "path": "shape/generated/ast/packages/shp-checker/src/behavioural/fingerprint-matrix.test.shape",
-      "sources": [
-        "packages/shp-checker/src/behavioural/fingerprint-matrix.test.ts"
-      ]
-    },
-    {
       "module": "shape.generated.ast.packages.shp_checker.src.behavioural.forbidden_path_test",
       "path": "shape/generated/ast/packages/shp-checker/src/behavioural/forbidden-path.test.shape",
       "sources": [
@@ -549,6 +514,13 @@
       ]
     },
     {
+      "module": "shape.generated.ast.packages.shp_checker.src.behavioural.guarded_sources_test",
+      "path": "shape/generated/ast/packages/shp-checker/src/behavioural/guarded-sources.test.shape",
+      "sources": [
+        "packages/shp-checker/src/behavioural/guarded-sources.test.ts"
+      ]
+    },
+    {
       "module": "shape.generated.ast.packages.shp_checker.src.behavioural.harness",
       "path": "shape/generated/ast/packages/shp-checker/src/behavioural/harness.shape",
       "sources": [
@@ -560,6 +532,13 @@
       "path": "shape/generated/ast/packages/shp-checker/src/behavioural/hypercycle-witness.test.shape",
       "sources": [
         "packages/shp-checker/src/behavioural/hypercycle-witness.test.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.packages.shp_checker.src.behavioural.rule_loosening_test",
+      "path": "shape/generated/ast/packages/shp-checker/src/behavioural/rule-loosening.test.shape",
+      "sources": [
+        "packages/shp-checker/src/behavioural/rule-loosening.test.ts"
       ]
     },
     {
@@ -668,6 +647,13 @@
       ]
     },
     {
+      "module": "shape.generated.ast.packages.shp_checker.src.checker.attestation_text",
+      "path": "shape/generated/ast/packages/shp-checker/src/checker/attestation-text.shape",
+      "sources": [
+        "packages/shp-checker/src/checker/attestation-text.ts"
+      ]
+    },
+    {
       "module": "shape.generated.ast.packages.shp_checker.src.checker.change_planning_test",
       "path": "shape/generated/ast/packages/shp-checker/src/checker/change-planning.test.shape",
       "sources": [
@@ -742,6 +728,13 @@
       "path": "shape/generated/ast/packages/shp-checker/src/checker/iso-date.shape",
       "sources": [
         "packages/shp-checker/src/checker/iso-date.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.packages.shp_checker.src.checker.loosening",
+      "path": "shape/generated/ast/packages/shp-checker/src/checker/loosening.shape",
+      "sources": [
+        "packages/shp-checker/src/checker/loosening.ts"
       ]
     },
     {
@@ -864,6 +857,13 @@
       ]
     },
     {
+      "module": "shape.generated.ast.packages.shp_checker.src.checker.rules.generated_paths",
+      "path": "shape/generated/ast/packages/shp-checker/src/checker/rules/paths.shape",
+      "sources": [
+        "packages/shp-checker/src/checker/rules/paths.ts"
+      ]
+    },
+    {
       "module": "shape.generated.ast.packages.shp_checker.src.checker.rules.relations",
       "path": "shape/generated/ast/packages/shp-checker/src/checker/rules/relations.shape",
       "sources": [
@@ -896,13 +896,6 @@
       "path": "shape/generated/ast/packages/shp-checker/src/critic.shape",
       "sources": [
         "packages/shp-checker/src/critic.ts"
-      ]
-    },
-    {
-      "module": "shape.generated.ast.packages.shp_checker.src.editor_smoke_test",
-      "path": "shape/generated/ast/packages/shp-checker/src/editor.smoke.test.shape",
-      "sources": [
-        "packages/shp-checker/src/editor.smoke.test.ts"
       ]
     },
     {
@@ -1060,6 +1053,13 @@
       ]
     },
     {
+      "module": "shape.generated.ast.packages.shp_cli.src.base_model",
+      "path": "shape/generated/ast/packages/shp-cli/src/base-model.shape",
+      "sources": [
+        "packages/shp-cli/src/base-model.ts"
+      ]
+    },
+    {
       "module": "shape.generated.ast.packages.shp_cli.src.check_runner",
       "path": "shape/generated/ast/packages/shp-cli/src/check-runner.shape",
       "sources": [
@@ -1099,6 +1099,20 @@
       "path": "shape/generated/ast/packages/shp-cli/src/commands/ast/impl.shape",
       "sources": [
         "packages/shp-cli/src/commands/ast/impl.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.packages.shp_cli.src.commands.generated_attest.command",
+      "path": "shape/generated/ast/packages/shp-cli/src/commands/attest/command.shape",
+      "sources": [
+        "packages/shp-cli/src/commands/attest/command.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.packages.shp_cli.src.commands.generated_attest.impl",
+      "path": "shape/generated/ast/packages/shp-cli/src/commands/attest/impl.shape",
+      "sources": [
+        "packages/shp-cli/src/commands/attest/impl.ts"
       ]
     },
     {
@@ -1277,6 +1291,13 @@
       ]
     },
     {
+      "module": "shape.generated.ast.packages.shp_cli.src.git",
+      "path": "shape/generated/ast/packages/shp-cli/src/git.shape",
+      "sources": [
+        "packages/shp-cli/src/git.ts"
+      ]
+    },
+    {
       "module": "shape.generated.ast.packages.shp_cli.src.index_test",
       "path": "shape/generated/ast/packages/shp-cli/src/index.test.shape",
       "sources": [
@@ -1445,6 +1466,27 @@
       ]
     },
     {
+      "module": "shape.generated.ast.scripts.build_release_assets_test",
+      "path": "shape/generated/ast/scripts/build-release-assets.test.shape",
+      "sources": [
+        "scripts/build-release-assets.test.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.scripts.check_release_approval_test",
+      "path": "shape/generated/ast/scripts/check-release-approval.test.shape",
+      "sources": [
+        "scripts/check-release-approval.test.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.scripts.check_release_approval",
+      "path": "shape/generated/ast/scripts/check-release-approval.shape",
+      "sources": [
+        "scripts/check-release-approval.ts"
+      ]
+    },
+    {
       "module": "shape.generated.ast.scripts.check_release_metadata_test",
       "path": "shape/generated/ast/scripts/check-release-metadata.test.shape",
       "sources": [
@@ -1484,6 +1526,20 @@
       "path": "shape/generated/ast/scripts/prepare-tree-sitter-parser-assets.shape",
       "sources": [
         "scripts/prepare-tree-sitter-parser-assets.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.scripts.run_release_canaries_test",
+      "path": "shape/generated/ast/scripts/run-release-canaries.test.shape",
+      "sources": [
+        "scripts/run-release-canaries.test.ts"
+      ]
+    },
+    {
+      "module": "shape.generated.ast.scripts.run_release_canaries",
+      "path": "shape/generated/ast/scripts/run-release-canaries.shape",
+      "sources": [
+        "scripts/run-release-canaries.ts"
       ]
     }
   ]

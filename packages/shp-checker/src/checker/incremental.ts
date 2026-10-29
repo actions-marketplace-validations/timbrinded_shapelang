@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
 import { parseShapeModule, type ParseDiagnostic, type ParseShapeModuleResult } from "../parser.ts";
 import { compareCodepointStrings } from "../shape-strings.ts";
-import { checkLoweredShapeModel, normalizeCheckOptions } from "./api.ts";
+import { checkLoweredShapeModel, normalizeCheckOptions, summarizeBaseModel } from "./api.ts";
 import { lowerShapeModules } from "./lowerer.ts";
 import type {
   CheckModuleInput,
@@ -47,10 +47,11 @@ type CachedDocument = {
  * Caches parsed Shape documents and the last globally lowered model.
  *
  * Every document mutation and implicit-origin change rebuilds the complete
- * effective model and fact set because module resolution and change
- * declarations cross file boundaries. Other option-only checks reuse that
- * model, while exact no-op checks also reuse the last diagnostics.
- * `checkShapeModules` remains the uncached full-check path.
+ * effective model and fact set, because module resolution and change
+ * declarations cross file boundaries. Any other options-only check reuses that
+ * model and recomputes diagnostics. An exact no-op check reuses the last result,
+ * and so does an options-only check while a document fails to parse.
+ * `checkShapeModules` is the uncached full-check path.
  */
 export class IncrementalShapeChecker {
   #documents = new Map<string, CachedDocument>();
@@ -237,9 +238,15 @@ function moduleOriginsChanged(
 function checkOptionsKey(options: CheckOptions): string {
   const snapshot = {
     allowUnknownEffects: options.allowUnknownEffects ?? null,
+    baseModules:
+      options.baseModules === undefined
+        ? null
+        : summarizeBaseModel(options.baseModules, resolve(options.repoRoot ?? process.cwd())),
+    checkLoosening: options.checkLoosening ?? null,
     changedFiles: options.changedFiles ?? null,
     enforceBindings: options.enforceBindings ?? null,
     includeFacts: options.includeFacts ?? null,
+    repositoryFiles: options.repositoryFiles ?? null,
     repoRoot: resolve(options.repoRoot ?? process.cwd()),
     freshnessDate: options.freshnessDate ?? null
   } satisfies Record<keyof CheckOptions, unknown>;

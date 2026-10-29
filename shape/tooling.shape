@@ -66,7 +66,7 @@ component ShapeAnalyzer {
   grants Read<NormalizedShapeReference>
   fn analyzeSourceText
     source ts("packages/shp-checker/src/analyzer.ts#analyzeSourceText")
-    description "Lexically emits advisory destructive-operation hints with quote-aware direct static targets, one hint per supported SQL list target, and conservative balanced TypeScript function anchors while excluding comments, inert literals, malformed scopes, and dynamic target guesses."
+    description "Lexically emits advisory destructive-operation hints with quote-aware direct static targets, one hint per supported SQL list target, and conservative balanced TypeScript function anchors while excluding comments, inert literals including SQL dollar-quoted text, malformed scopes, and dynamic target guesses; raw-SQL string literals are scanned as their decoded runtime value."
     effects complete {
       Append<AnalyzerHint>
         evidence ts("packages/shp-checker/src/analyzer.ts")
@@ -74,6 +74,8 @@ component ShapeAnalyzer {
         evidence ts("packages/shp-checker/src/analyzer.ts")
       Read<LanguageSource>
         evidence ts("packages/shp-checker/src/analyzer-lexical.ts")
+      Read<LanguageSource>
+        evidence ts("packages/shp-checker/src/analyzer-lexical.ts#readDollarQuoteDelimiter")
       Read<LanguageSource>
         evidence ts("packages/shp-checker/src/analyzer-scopes.ts")
       Read<LanguageSource>
@@ -110,6 +112,7 @@ component ShapeAstGenerator {
   grants Read<SourceSyntaxTree>
   fn addSemanticProjection
     source ts("packages/shp-checker/src/ast-generation-semantic.ts#addSemanticProjection")
+    description "Projects syntax into conservative drafts. Swift groups file-local extension owners, preserves qualified signatures and protocol requirements, excludes function-local types and their descendants, and emits no inferred calls or candidate effects."
     effects complete {
       Append<AstAnchorFingerprint>
         evidence ts("packages/shp-checker/src/ast-generation-fingerprints.ts")
@@ -123,6 +126,8 @@ component ShapeAstGenerator {
         evidence ts("packages/shp-checker/src/ast-generation-fingerprints.ts")
       Read<SourceSyntaxTree>
         evidence ts("packages/shp-checker/src/ast-generation-raw.ts")
+      Read<SourceSyntaxTree>
+        evidence ts("packages/shp-checker/src/ast-generation-swift.ts#collectSwiftDeclarations")
     }
   fn buildCodeSemanticGraphFromAstJson
     source ts("packages/shp-checker/src/ast-generation-json.ts#buildCodeSemanticGraphFromAstJson")
@@ -142,6 +147,7 @@ component ShapeAstGenerator {
     }
   fn fingerprintForAnchor
     source ts("packages/shp-checker/src/ast-generation-fingerprints.ts#fingerprintForAnchor")
+    description "Pins semantic syntax evidence; Swift preserves literal and Unicode parser tokens and fingerprints declaration signatures separately from executable bodies."
     effects complete {
       Append<AstAnchorFingerprint>
         evidence ts("packages/shp-checker/src/ast-generation-fingerprints.ts")
@@ -149,6 +155,8 @@ component ShapeAstGenerator {
         evidence ts("packages/shp-checker/src/ast-generation-fingerprints.ts")
       Read<SourceSyntaxTree>
         evidence ts("packages/shp-checker/src/ast-generation-tokens.ts")
+      Read<SourceSyntaxTree>
+        evidence ts("packages/shp-checker/src/ast-generation-swift.ts#swiftSignatureChildren")
     }
   fn generateShapeFromAstJson
     source ts("packages/shp-checker/src/ast-generation-render.ts#generateShapeFromAstJson")
@@ -200,8 +208,6 @@ component ShapeAstGenerator {
         evidence ts("packages/shp-checker/src/ast-generation-render.ts")
       Append<GeneratedCandidateEffect>
         evidence ts("packages/shp-checker/src/ast-generation-render.ts")
-      Append<ShapeModelDraft>
-        evidence ts("packages/shp-checker/src/ast-generation-core.ts")
       Append<ShapeModelDraft>
         evidence ts("packages/shp-checker/src/ast-generation-render.ts")
       Append<ShapeModelDraft>
@@ -473,6 +479,17 @@ component ShpCli {
   grants Read<UnifiedDiff>
   grants Update<InstalledShpBinary>
   grants Update<InstalledShpRuntimeAssets>
+  grants Update<RepositoryFileList>
+  grants Update<ShapeSource>
+  fn attestPrune
+    source ts("packages/shp-cli/src/commands/attest/impl.ts#attestPrune")
+    description "Requires --base-ref or --base-model, then rewrites each discovered Shape file without the attestations the check reports as stale."
+    effects complete {
+      Read<ShapeSource>
+        evidence ts("packages/shp-cli/src/commands/attest/impl.ts#attestPrune")
+      Update<ShapeSource>
+        evidence ts("packages/shp-cli/src/commands/attest/impl.ts#attestPrune")
+    }
   fn defaultShapeFiles : RefactorSensitive
     source ts("packages/shp-cli/src/shape-files.ts#defaultShapeFiles")
     description "Recursively installs project Shape and source-controlled domain packs below shape; imports make project references explicit but do not activate discovered pack rules."
@@ -494,6 +511,22 @@ component ShpCli {
     effects complete {
       Read<SystemClock>
         evidence ts("packages/shp-cli/src/freshness.ts")
+    }
+  fn listRepositoryFiles
+    source ts("packages/shp-cli/src/git.ts#repositoryFiles")
+    description "Lists tracked and untracked, non-ignored files for check --check-cited-paths, relative to the working directory, leaving out tracked files git reports deleted so files outside a sparse checkout still count."
+    effects complete {
+      Update<RepositoryFileList>
+        evidence ts("packages/shp-cli/src/git.ts#repositoryFiles")
+    }
+  fn loadBaseModules
+    source ts("packages/shp-cli/src/base-model.ts#loadBaseModules")
+    description "Reads the base model for check and coverage, every .shape file under shape/ except generated AST plus the named files, from git at the merge base of --base-ref and HEAD, or from a --base-model directory kept at repository paths, which must hold at least one; an unparsable base file falls back to the declaring-file rule with a warning."
+    effects complete {
+      Read<ShapeSource>
+        evidence ts("packages/shp-cli/src/base-model.ts#readBaseRefSources")
+      Read<ShapeSource>
+        evidence ts("packages/shp-cli/src/base-model.ts#readBaseModelSources")
     }
   fn main : ProtectedCheckOrder
     source ts("packages/shp-cli/src/index.ts#main")
@@ -534,6 +567,8 @@ component ShpCli {
         evidence ts("packages/shp-cli/src/commands/ast/command.ts")
       Read<DiagnosticText>
         evidence ts("packages/shp-cli/src/commands/ast/impl.ts")
+      Read<DiagnosticText>
+        evidence ts("packages/shp-cli/src/commands/attest/command.ts")
       Read<DiagnosticText>
         evidence ts("packages/shp-cli/src/commands/author/command.ts")
       Read<DiagnosticText>
@@ -604,6 +639,10 @@ component ShpCli {
         evidence ts("packages/shp-cli/src/freshness.ts")
       Read<UnifiedDiff>
         evidence ts("packages/shp-cli/src/commands/author/impl.ts")
+      Update<RepositoryFileList>
+        evidence ts("packages/shp-cli/src/commands/check/impl.ts")
+      Update<ShapeSource>
+        evidence ts("packages/shp-cli/src/commands/attest/impl.ts#attestPrune")
     }
   fn runShapeFileCheck
     source ts("packages/shp-cli/src/check-runner.ts#runShapeFileCheck")
@@ -971,7 +1010,7 @@ reevaluation AuthorPromptPrDiffWorkflowRechecked {
   summary "PR-diff prompt bundles keep context path-labeled, preserve file-scoped drafts until stable symbol evidence exists, reject numbered references, and instruct the authoring agent not to use human instructions to waive final forbids."
   reviewer ShapeMaintainers
   decided_on "2026-07-27"
-  evidence md("docs-site/src/content/docs/inside-shape/formatter-editor-authoring.md")
+  evidence md("docs-site/src/content/docs/guides/authoring.md")
   evidence md("docs-site/src/content/docs/reference/cli.md")
   evidence test("packages/shp-checker/src/authoring.test.ts")
   evidence test("packages/shp-cli/src/index.test.ts")
@@ -1010,6 +1049,15 @@ reevaluation CliAstOutputModesRechecked {
   summary "AST CLI tests reject ambiguous raw trace output flags, keep generated AST freshness and cleanup scoped to manifest-owned files, reject generated output collisions, preserve workspace-root source identity, and keep source and JSON draft paths on the same generator semantics."
   reviewer ShapeMaintainers
   decided_on "2026-05-22"
+  evidence test("packages/shp-cli/src/index.test.ts")
+}
+
+reevaluation CliAttestPruneDispatchRechecked {
+  satisfies memory CliCommandDispatchOrder
+  outcome Confirmed
+  summary "The attest prune command is registered through the same Stricli route map, rejects a missing base before touching files, and reuses the checker's stale-attestation identity."
+  reviewer ShapeMaintainers
+  decided_on "2026-09-25"
   evidence test("packages/shp-cli/src/index.test.ts")
 }
 
@@ -1105,7 +1153,7 @@ reevaluation CriticPromptPrDiffWorkflowRechecked {
   summary "The critic checklist rejects numbered references, false complete effects, missing structural relations or reevaluations, and attempts to justify final forbidden effects."
   reviewer ShapeMaintainers
   decided_on "2026-07-27"
-  evidence md("docs-site/src/content/docs/inside-shape/formatter-editor-authoring.md")
+  evidence md("docs-site/src/content/docs/guides/authoring.md")
   evidence test("packages/shp-checker/src/authoring.test.ts")
 }
 
@@ -1148,6 +1196,16 @@ reevaluation FormatterSharedStringHelpersRechecked {
   evidence test("packages/shp-checker/src/shape-strings.test.ts")
 }
 
+reevaluation SwiftDraftEvidenceRechecked {
+  satisfies memory AstGenerationUnknownSafety
+  outcome Confirmed
+  summary "Swift drafts retain unknown effects and omit inferred calls and candidate effects. Real-parser regressions cover qualified overload and extension refs, protocol requirements, executable property bodies, excluded nested local types with colliding names, and literal-sensitive fingerprints that ignore unrelated formatting."
+  reviewer ShapeMaintainers
+  decided_on "2026-09-07"
+  evidence test("packages/shp-checker/src/ast-generation-swift.test.ts")
+  evidence test("packages/shp-cli/src/index.test.ts")
+}
+
 reevaluation UpdateRuntimeAssetsRechecked {
   satisfies memory UpdateBinaryIntegrity
   outcome Confirmed
@@ -1156,14 +1214,4 @@ reevaluation UpdateRuntimeAssetsRechecked {
   decided_on "2026-05-28"
   evidence test("packages/shp-cli/src/update.test.ts")
   evidence ts("packages/shp-cli/src/commands/update/impl.ts")
-}
-
-attest no_shape_change {
-  source md("docs-site/src/content/docs/inside-shape/formatter-editor-authoring.md")
-  reason "Documents the diff-aware authoring bundle, file-or-symbol reference policy, and provider-neutral prompt handoff modeled above; the DocsSite architecture is unchanged."
-}
-
-attest no_shape_change {
-  source md("docs-site/src/content/docs/reference/cli.md")
-  reason "Documents shp author prompt options and the no-numbered-reference boundary; the command remains part of the existing ShpCli interface modeled above."
 }

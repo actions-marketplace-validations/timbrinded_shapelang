@@ -1,8 +1,9 @@
 // Lowering orchestrator: the deterministic two-pass pipeline that turns parsed
-// modules into the effective Model. Pass 1 indexes declarations and lowers
-// regular declarations; pass 2 applies change declarations; then shape-update
-// paths are rebuilt and derived facts emitted. Domain-specific lowerers live in
-// checker/lowering/*, which this module drives but never the reverse.
+// modules into the effective Model. Declarations from every module are indexed
+// before any lowering. Pass 1 then lowers regular declarations, and pass 2
+// applies change declarations. Finally, shape-update paths are rebuilt and
+// derived facts emitted. Domain-specific lowerers live in checker/lowering/*;
+// this module drives them, and they never import it.
 import type { ShapeModule } from "../language/generated/ast.ts";
 import {
   isAttestationDecl,
@@ -22,6 +23,7 @@ import {
   isTraitDecl
 } from "../language/generated/ast.ts";
 import type { CheckModuleInput, LoweringContext, Model } from "./model.ts";
+import { attestationFreeText } from "./attestation-text.ts";
 import { preludeTraitSeed } from "./prelude-seed.ts";
 import { emptyDeclarationIndex, indexModuleDeclarations, moduleContext } from "./symbols.ts";
 import { collectShapeUpdatePathsFromFunction, emitDerivedFacts } from "./lowering/facts.ts";
@@ -49,6 +51,7 @@ export function lowerShapeModules(modules: ShapeModule[] | CheckModuleInput[]): 
   const inputs = normalizeModuleInputs(modules);
   const model: Model = {
     modules: new Map(),
+    attestationFreeTexts: new Map(),
     declarations: emptyDeclarationIndex(),
     resources: new Map(),
     traits: preludeTraitSeed(),
@@ -78,6 +81,10 @@ export function lowerShapeModules(modules: ShapeModule[] | CheckModuleInput[]): 
     const context = moduleContext(input);
     contexts.set(input, context);
     model.modules.set(context.name, context);
+    const text = attestationFreeText(input.module);
+    if (input.filePath !== undefined && text !== undefined) {
+      model.attestationFreeTexts.set(input.filePath, text);
+    }
     indexModuleDeclarations(input.module, context, model);
   }
 
@@ -141,7 +148,9 @@ function rebuildShapeUpdatePaths(model: Model): void {
   }
 }
 
-function normalizeModuleInputs(modules: ShapeModule[] | CheckModuleInput[]): CheckModuleInput[] {
+export function normalizeModuleInputs(
+  modules: ShapeModule[] | CheckModuleInput[]
+): CheckModuleInput[] {
   return modules.map((input) => {
     if ("module" in input) {
       return input;

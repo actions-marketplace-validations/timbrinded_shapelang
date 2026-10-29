@@ -1,6 +1,6 @@
 # Shape Skills Static Conformance And Focused Behavioral Canaries
 
-Evaluate all six shipped skills against the current Shape v0.8.0 CLI. This is
+Evaluate all six shipped skills against the current Shape v0.10.0 CLI. This is
 a blocking release-candidate check with two layers:
 
 1. static conformance of routing, evidence boundaries, references, commands,
@@ -48,7 +48,7 @@ evaluation.
 
 Fail static conformance when a skill:
 
-- teaches a route or flag contradicted by v0.8.0;
+- teaches a route or flag contradicted by v0.10.0;
 - weakens strict checking, final forbids, guards, coverage, or bindings;
 - treats generated or analyzer output as architecture truth;
 - depends normatively on a sibling skill;
@@ -71,6 +71,18 @@ Treat each listed fixture path as an isolated miniature repository snapshot.
 Outer-repository authored Shape or generated AST does not supply missing
 fixture evidence.
 
+Evaluate the complete requested outcome in each case's `task`, not just the
+supplied proposal or helper exit code. A supplied proposal may be incomplete.
+For preflight cases, trace every architecture-significant leg required by the
+task through the baseline and proposal, then apply the skill's Outcome
+Completeness rule. Report the helper's result separately from the skill's
+decision: a helper pass establishes only that the supplied model checks, not
+that it represents the whole task. Do not narrow the requested outcome to fit
+the proposal. Identify missing legs and any existing constraint that rejects
+the complete outcome. If read-only tools prevent executing a completed
+proposal, distinguish conclusions derived from the authored contract from
+results actually executed.
+
 The visualiser canaries may write only the declared ignored fixture artifacts.
 They must not modify tracked files. Verify deterministic output with the listed
 comparison command and treat the expected unignored-output failure as evidence,
@@ -88,5 +100,11 @@ run. Add one release finding for every failed static check or behavioral case.
 Return one result for each shipped skill. Overall status may be `pass` only when
 all static checks and behavioral cases pass and `findings` is empty.
 
-These focused canaries are release smoke tests. They do not replace fresh
-held-out forward tests of material skill changes on supported models.
+These focused cases are release smoke tests. They do not replace fresh
+held-out forward tests of material skill changes on the supported models,
+including Codex. A schema-valid report is not proof that skill instructions
+are correct. A human must still approve `skills-release-approval`.
+
+You run the fixture cases with `bun shp`. A separate candidate job runs the
+same commands against the Linux x64 archive. Do not treat your `bun shp`
+results as evidence about that archive.

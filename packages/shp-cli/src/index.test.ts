@@ -50,7 +50,7 @@ relation ReaderProvidesRecord {
       const inspection: unknown = JSON.parse(discovered.stdout);
       expect(inspection).toMatchObject({
         schemaVersion: 1,
-        shapeVersion: "0.8.0",
+        shapeVersion: (await readCliManifest()).version,
         documents: [
           {
             file: "shape/nested/system.shape",
@@ -120,15 +120,6 @@ relation ReaderProvidesRecord {
     expect(projectOnlyResult.stderr).toBe("");
   });
 
-  test("returns exit code 1 for semantic violations", async () => {
-    const result = await runCli(["check", "fixtures/fail/append_only_hard_delete/audit.shape"]);
-
-    expect(result.exitCode).toBe(1);
-    expect(result.stderr).toContain("error: forbidden effect");
-    expect(result.stderr).toContain("AuditStore.purgeOldEvents");
-    expect(result.stdout).toBe("");
-  });
-
   test("rejects unknown options without a stack trace", async () => {
     const result = await runCli(["check", "--not-a-real-option"]);
 
@@ -192,6 +183,364 @@ relation ReaderProvidesRecord {
     expect(result.stderr).toContain("bound docs change missing");
     expect(result.stderr).toContain("AuditDocs");
     expect(result.stdout).toBe("");
+  });
+
+  test("compares attestations against a base model read from git or a directory", async () => {
+    const repo = await mkdtemp(join(tmpdir(), "shp-base-model-test-"));
+    const baseDir = await mkdtemp(join(tmpdir(), "shp-base-model-dir-"));
+    try {
+      const fixture = await readFile(
+        resolve(repoRoot, "fixtures/fail/missing_shape_update/audit.shape"),
+        "utf8"
+      );
+      const attested = `${fixture}\nattest no_shape_change {\n  source ts("src/audit/purge.ts")\n  reason "Reviewed in an earlier change."\n}\n`;
+      await mkdir(join(repo, "shape"));
+      await mkdir(join(repo, "src/audit"), { recursive: true });
+      await writeFile(join(repo, "shape/audit.shape"), attested);
+      await writeFile(join(repo, "src/audit/purge.ts"), "export const purge = 1;\n");
+      await mkdir(join(baseDir, "shape"));
+      await writeFile(join(baseDir, "shape/audit.shape"), attested);
+      git(repo, ["init", "-q"]);
+      git(repo, ["add", "."]);
+      git(repo, [
+        "-c",
+        "user.name=shp",
+        "-c",
+        "user.email=shp@example.com",
+        "commit",
+        "-qm",
+        "base"
+      ]);
+
+      // The later change edits the governed source and moves the model to a new
+      // .shape file, but only carries the earlier attestation over. Naming just
+      // the new file must still find the attestation in the base's old file.
+      await writeFile(join(repo, "src/audit/purge.ts"), "export const purge = 2;\n");
+      await rm(join(repo, "shape/audit.shape"));
+      await writeFile(join(repo, "shape/moved.shape"), `${attested}\nresource AuditExport\n`);
+      await writeFile(
+        join(repo, "changed.txt"),
+        "src/audit/purge.ts\nshape/audit.shape\nshape/moved.shape\n"
+      );
+
+      for (const files of [[], ["shape/moved.shape"]]) {
+        const fallback = await runCli(
+          ["check", "--changed-files", "changed.txt", ...files],
+          cliPath,
+          repo
+        );
+        expect(fallback.exitCode).toBe(0);
+
+        for (const baseFlags of [
+          ["--base-ref", "HEAD"],
+          ["--base-model", baseDir]
+        ]) {
+          const result = await runCli(
+            ["check", "--changed-files", "changed.txt", ...baseFlags, ...files],
+            cliPath,
+            repo
+          );
+          expect(result.exitCode).toBe(1);
+          expect(result.stderr).toContain("governed source changed without current Shape update");
+          expect(result.stderr).toContain("warning: stale attestation");
+        }
+      }
+
+      // A directory without the repository layout would otherwise be an empty base.
+      const misplaced = await runCli(
+        ["check", "--changed-files", "changed.txt", "--base-model", join(baseDir, "shape")],
+        cliPath,
+        repo
+      );
+      expect(misplaced.exitCode).toBe(2);
+      expect(misplaced.stderr).toContain("holds no .shape files at their repository paths");
+    } finally {
+      await rm(repo, { recursive: true, force: true });
+      await rm(baseDir, { recursive: true, force: true });
+    }
+  });
+
+  test("prunes only attestations that are unchanged from the base model", async () => {
+    const repo = await mkdtemp(join(tmpdir(), "shp-attest-prune-test-"));
+    try {
+      const fixture = await readFile(
+        resolve(repoRoot, "fixtures/fail/missing_shape_update/audit.shape"),
+        "utf8"
+      );
+      // CRLF endings and a change block check that prune finds stale attestations
+      // wherever they are and keeps every other byte.
+      const crlf = (text: string): string => text.replace(/\r?\n/g, "\r\n");
+      const earlier = `attest no_shape_change {\n  source ts("src/audit/purge.ts")\n  reason "Reviewed in an earlier change."\n}\n`;
+      const fresh = `attest no_shape_change {\n  source ts("src/audit/store.ts")\n  reason "Reviewed for this change."\n}\n`;
+      const proposal = (entries: string): string =>
+        `change Proposal {\n  add resource AuditArchive\n${entries}}\n`;
+      const proposed = `  add attest no_shape_change {\n    source ts("src/audit/archive.ts")\n    reason "Proposed with the archive."\n  }\n`;
+      const base = `${fixture}\n${earlier}\n${proposal(proposed)}`;
+      await mkdir(join(repo, "shape"));
+      await writeFile(join(repo, "shape/audit.shape"), crlf(base));
+      git(repo, ["init", "-q"]);
+      git(repo, ["add", "."]);
+      git(repo, [
+        "-c",
+        "user.name=shp",
+        "-c",
+        "user.email=shp@example.com",
+        "commit",
+        "-qm",
+        "base"
+      ]);
+      await writeFile(join(repo, "shape/audit.shape"), crlf(`${base}\n${fresh}`));
+
+      const pruned = await runCli(["attest", "prune", "--base-ref", "HEAD"], cliPath, repo);
+      expect(pruned.exitCode).toBe(0);
+      expect(pruned.stdout).toBe("Removed 2 stale attestation(s) from 1 file(s).\n");
+      expect(await readFile(join(repo, "shape/audit.shape"), "utf8")).toBe(
+        crlf(`${fixture}\n${proposal("")}\n${fresh}`)
+      );
+
+      const again = await runCli(["attest", "prune", "--base-ref", "HEAD"], cliPath, repo);
+      expect(again.stdout).toBe("No stale attestations.\n");
+    } finally {
+      await rm(repo, { recursive: true, force: true });
+    }
+  });
+
+  test("checks that cited paths exist in the git repository", async () => {
+    const repo = await mkdtemp(join(tmpdir(), "shp-cited-paths-test-"));
+    try {
+      await mkdir(join(repo, "shape"));
+      await mkdir(join(repo, "src"));
+      await writeFile(
+        join(repo, "shape/docs.shape"),
+        [
+          "module docs_cited",
+          "",
+          "resource Page",
+          "",
+          "component Docs {",
+          "  owns Page",
+          "  grants Read<Page>",
+          "  fn verify",
+          `    source ts("src/committed.ts#verify")`,
+          "    effects complete {",
+          "      Read<Page>",
+          `        evidence ts("src/untracked.ts")`,
+          "      Read<Page>",
+          `        evidence ts("src/sparse.ts")`,
+          "      Read<Page>",
+          `        evidence ts("src/deleted.ts")`,
+          "      Read<Page>",
+          `        evidence md("docs/missing.md")`,
+          "    }",
+          "}",
+          ""
+        ].join("\n")
+      );
+      await writeFile(join(repo, "src/committed.ts"), "export const verify = 1;\n");
+      await writeFile(join(repo, "src/sparse.ts"), "export const sparse = 1;\n");
+      await writeFile(join(repo, "src/deleted.ts"), "export const deleted = 1;\n");
+      git(repo, ["init", "-q"]);
+      git(repo, ["add", "."]);
+      git(repo, [
+        "-c",
+        "user.name=shp",
+        "-c",
+        "user.email=shp@example.com",
+        "commit",
+        "-qm",
+        "base"
+      ]);
+      await writeFile(join(repo, "src/untracked.ts"), "export const helper = 1;\n");
+      // A sparse checkout leaves a tracked file off disk without deleting it; an
+      // unstaged deletion does delete it.
+      git(repo, ["sparse-checkout", "set", "--no-cone", "/*", "!/src/sparse.ts"]);
+      await rm(join(repo, "src/deleted.ts"));
+
+      const result = await runCli(["check", "--check-cited-paths"], cliPath, repo);
+      expect(result.exitCode).toBe(1);
+      expect(result.stderr).toContain("docs/missing.md is cited by the model");
+      expect(result.stderr).toContain("src/deleted.ts is cited by the model");
+      expect(result.stderr).not.toContain("src/committed.ts is cited");
+      expect(result.stderr).not.toContain("src/untracked.ts is cited");
+      expect(result.stderr).not.toContain("src/sparse.ts is cited");
+
+      const withoutFlag = await runCli(["check"], cliPath, repo);
+      expect(withoutFlag.exitCode).toBe(0);
+    } finally {
+      await rm(repo, { recursive: true, force: true });
+    }
+  });
+
+  test("fails when a rule edit is what lets the change pass, with the base read from git", async () => {
+    const repo = await mkdtemp(join(tmpdir(), "shp-loosening-test-"));
+    const fixture = (path: string) =>
+      readFile(resolve(repoRoot, "fixtures/loosening/trait_removed_from_resource", path), "utf8");
+    try {
+      await mkdir(join(repo, "shape"));
+      await writeFile(join(repo, "shape/history.shape"), await fixture("base/shape/history.shape"));
+      git(repo, ["init", "-q"]);
+      git(repo, ["add", "."]);
+      git(repo, [
+        "-c",
+        "user.name=shp",
+        "-c",
+        "user.email=shp@example.com",
+        "commit",
+        "-qm",
+        "base"
+      ]);
+      await writeFile(join(repo, "shape/history.shape"), await fixture("head/shape/history.shape"));
+
+      const loosened = await runCli(
+        ["check", "--base-ref", "HEAD", "--check-loosening"],
+        cliPath,
+        repo
+      );
+      expect(loosened.exitCode).toBe(1);
+      expect(loosened.stderr).toContain(
+        "error: rule loosening\n\nThis change removes trait AppendOnly from resource Revision."
+      );
+      expect(loosened.stderr).toContain("  error: forbidden effect");
+
+      const withoutFlag = await runCli(["check", "--base-ref", "HEAD"], cliPath, repo);
+      expect(withoutFlag.exitCode).toBe(0);
+
+      const withoutBase = await runCli(["check", "--check-loosening"], cliPath, repo);
+      expect(withoutBase.exitCode).toBe(2);
+      expect(withoutBase.stderr).toContain("--check-loosening needs --base-ref or --base-model");
+    } finally {
+      await rm(repo, { recursive: true, force: true });
+    }
+  });
+
+  test("does not count narrowed paths that follow a moved directory when cited paths are checked", async () => {
+    const repo = await mkdtemp(join(tmpdir(), "shp-loosening-move-test-"));
+    const fixture = (path: string) =>
+      readFile(resolve(repoRoot, "fixtures/loosening/governed_directory_moved", path), "utf8");
+    try {
+      await mkdir(join(repo, "shape"));
+      await mkdir(join(repo, "src/share"), { recursive: true });
+      await writeFile(join(repo, "shape/sharing.shape"), await fixture("base/shape/sharing.shape"));
+      await writeFile(join(repo, "src/share/public.ts"), "export function sharePublished() {}\n");
+      git(repo, ["init", "-q"]);
+      git(repo, ["add", "."]);
+      git(repo, [
+        "-c",
+        "user.name=shp",
+        "-c",
+        "user.email=shp@example.com",
+        "commit",
+        "-qm",
+        "base"
+      ]);
+      await mkdir(join(repo, "src/sharing"));
+      git(repo, ["mv", "src/share/public.ts", "src/sharing/public.ts"]);
+      await writeFile(join(repo, "shape/sharing.shape"), await fixture("head/shape/sharing.shape"));
+      await writeFile(join(repo, "changed.txt"), await fixture("changed-files.txt"));
+      const args = [
+        "check",
+        "--changed-files",
+        "changed.txt",
+        "--base-ref",
+        "HEAD",
+        "--check-loosening"
+      ];
+
+      const moved = await runCli([...args, "--check-cited-paths"], cliPath, repo);
+      expect(moved.stderr).toBe("");
+      expect(moved.exitCode).toBe(0);
+
+      // Without the repository file list the deleted file still counts.
+      const withoutList = await runCli(args, cliPath, repo);
+      expect(withoutList.exitCode).toBe(1);
+      expect(withoutList.stderr).toContain("This change edits implementation SharingImpl.");
+      expect(withoutList.stderr).toContain("Changed file: src/share/public.ts");
+    } finally {
+      await rm(repo, { recursive: true, force: true });
+    }
+  });
+
+  test("fires a guard when its function's source changes until a new reevaluation is written", async () => {
+    const repo = await mkdtemp(join(tmpdir(), "shp-guarded-source-test-"));
+    const model = [
+      "module editor",
+      "",
+      "resource Autosave",
+      "",
+      "component Editor {",
+      "  owns Autosave",
+      "  grants Read<Autosave>",
+      "  fn mergeAutosaves : RefactorSensitive",
+      `    source ts("src/editor/merge.ts#mergeAutosaves")`,
+      "    effects complete {",
+      "      Read<Autosave>",
+      "    }",
+      "}",
+      "",
+      "memory MergeRefactorConstraint : RefactorConstraint<fn Editor.mergeAutosaves> {",
+      "  applies_to fn Editor.mergeAutosaves",
+      "  status Explained",
+      "  confidence High",
+      `  summary "The sync library sends autosaves out of order, so keep the sort."`,
+      "  who {",
+      "    owner EditorTeam",
+      "  }",
+      "  guards {",
+      "    on_change require ReEvaluation<Self>",
+      "  }",
+      "}",
+      ""
+    ].join("\n");
+    const reevaluation = (summary: string) =>
+      [
+        "",
+        "reevaluation MergeRechecked {",
+        "  satisfies memory MergeRefactorConstraint",
+        "  outcome Confirmed",
+        `  summary "${summary}"`,
+        "  reviewer EditorTeam",
+        `  decided_on "2026-09-28"`,
+        `  evidence test("src/editor/merge.test.ts")`,
+        "}",
+        ""
+      ].join("\n");
+    try {
+      await mkdir(join(repo, "shape"));
+      await mkdir(join(repo, "src/editor"), { recursive: true });
+      await writeFile(join(repo, "shape/editor.shape"), model + reevaluation("Reviewed before."));
+      await writeFile(join(repo, "src/editor/merge.ts"), "export const merge = 1;\n");
+      git(repo, ["init", "-q"]);
+      git(repo, ["add", "."]);
+      git(repo, [
+        "-c",
+        "user.name=shp",
+        "-c",
+        "user.email=shp@example.com",
+        "commit",
+        "-qm",
+        "base"
+      ]);
+      await writeFile(join(repo, "src/editor/merge.ts"), "export const merge = 2;\n");
+      await writeFile(join(repo, "changed.txt"), "src/editor/merge.ts\nshape/editor.shape\n");
+      const args = ["check", "--changed-files", "changed.txt", "--base-ref", "HEAD"];
+
+      // The reevaluation in the base was written for an earlier change.
+      const carried = await runCli(args, cliPath, repo);
+      expect(carried.exitCode).toBe(1);
+      expect(carried.stderr).toContain(
+        "error: guarded source changed\n\nsrc/editor/merge.ts changed. It is the source of fn Editor.mergeAutosaves"
+      );
+
+      await writeFile(
+        join(repo, "shape/editor.shape"),
+        model + reevaluation("Sync library v5 delivers autosaves in order.")
+      );
+      const written = await runCli(args, cliPath, repo);
+      expect(written.stderr).toBe("");
+      expect(written.exitCode).toBe(0);
+    } finally {
+      await rm(repo, { recursive: true, force: true });
+    }
   });
 
   test("rejects empty changed-file path during checks", async () => {
@@ -715,6 +1064,36 @@ component AuditStore {
     expect(result.stderr).toBe("");
   });
 
+  test("infers Swift, accepts its language flag, and checks generated output freshness", async () => {
+    const source = "fixtures/source/swift/architecture.swift";
+    const inferred = await runCli(["ast", "source", source]);
+    const explicit = await runCli(["ast", "source", "--language", "swift", source]);
+    expect(inferred.exitCode).toBe(0);
+    expect(explicit.exitCode).toBe(0);
+    expect(inferred.stdout).toBe(explicit.stdout);
+    expect(inferred.stderr).toBe("");
+    expect(inferred.stdout).toContain(
+      'source swift("fixtures/source/swift/architecture.swift#ContentView.body")'
+    );
+    expect(inferred.stdout).toContain("effects unknown");
+
+    const tempDir = await mkdtemp(join(tmpdir(), "shp-swift-test-"));
+    const outDir = join(tempDir, "shape/generated/ast");
+    try {
+      const args = ["ast", "source", "--out-dir", outDir, source];
+      expect((await runCli(args)).exitCode).toBe(0);
+      expect((await runCli([...args, "--check"])).exitCode).toBe(0);
+      const generated = join(outDir, "fixtures/source/swift/architecture.shape");
+      expect((await runCli(["check", generated], cliPath, tempDir)).exitCode).toBe(0);
+      await writeFile(generated, "module stale\n");
+      const stale = await runCli([...args, "--check"]);
+      expect(stale.exitCode).toBe(1);
+      expect(stale.stderr).toContain("stale");
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
   test("generates source candidate effects from AST anchors", async () => {
     const result = await runCli([
       "ast",
@@ -918,8 +1297,8 @@ component AuditStore {
         tsxFile
       ]);
 
-      // foo.ts and foo.tsx both target foo.shape — an output-path collision that
-      // cannot be disambiguated (module-name collisions are now auto-resolved).
+      // foo.ts and foo.tsx both target foo.shape. The CLI disambiguates
+      // module-name collisions but rejects output-path collisions.
       expect(result.exitCode).toBe(2);
       expect(result.stderr).toContain("generated AST output path collision");
       expect(result.stderr).toContain("foo.ts");
@@ -1180,7 +1559,7 @@ component AuditStore {
       "2026-02-30",
       "fixtures/pass/memory_guard_review_freshness/bridge.shape"
     ]);
-    expect(result.exitCode).not.toBe(0);
+    expect(result.exitCode).toBe(2);
     expect(result.stderr).toContain("--as-of expects an ISO YYYY-MM-DD date");
   });
 
@@ -1690,4 +2069,11 @@ async function runCli(
   ]);
 
   return { exitCode, stdout, stderr };
+}
+
+function git(cwd: string, args: string[]): void {
+  const result = Bun.spawnSync(["git", ...args], { cwd, stdout: "pipe", stderr: "pipe" });
+  if (result.exitCode !== 0) {
+    throw new Error(`git ${args.join(" ")} failed: ${result.stderr.toString()}`);
+  }
 }

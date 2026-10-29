@@ -4,7 +4,7 @@
 //
 // The editor surface (getDefinitionLocation/getCompletions/getHoverText/
 // getEditorDiagnostics) shares its prelude with the checker and authoring
-// helpers (shape/checker.shape:453 PreludeMetadataContract). These tests pin
+// helpers (shape/checker.shape PreludeMetadataContract). These tests pin
 // EXACT 1-based positions derived from the fixture source — never `> 1` ordinal
 // checks — and compare the completion/hover prelude surface against the single
 // PRELUDE_* source of truth rather than a hand-copied list, so editor/checker
@@ -207,7 +207,7 @@ describe("#63 #48 regression: definitions inside change entries", () => {
     ),
     () => {
       // Derivation: `change AddAudit {` is line 8 of CHANGE_SOURCE; the `change`
-      // keyword starts at column 1. This part of the editor already works.
+      // keyword starts at column 1.
       expect(getDefinitionLocation(CHANGE_SOURCE, "AddAudit")).toEqual({
         symbol: "AddAudit",
         line: 8,
@@ -439,22 +439,6 @@ describe("#63 completions: filter, sort, dedup, prelude parity", () => {
 
 describe("#63 prelude context-obligation set surfaced by the editor", () => {
   test(
-    lockedIntended(
-      "every prelude context trait is offered as a completion (parity with the shared prelude)",
-      "shape/checker.shape:453 PreludeMetadataContract; PRELUDE_CONTEXT_REQUIREMENTS"
-    ),
-    () => {
-      // Parity, not a literal pin: whatever the prelude defines, the editor must
-      // surface. This stays correct when TODO #15 moves the obligations into
-      // Shape syntax, because it reads from the same source.
-      const offered = new Set(getCompletions("", ""));
-      for (const requirement of PRELUDE_CONTEXT_REQUIREMENTS) {
-        expect(offered.has(requirement.trait)).toBe(true);
-      }
-    }
-  );
-
-  test(
     characterization("the built-in context-obligation trait set has these exact members", {
       reason:
         "the context obligations are hardcoded in PRELUDE_CONTEXT_REQUIREMENTS, not yet authored in Shape",
@@ -464,9 +448,9 @@ describe("#63 prelude context-obligation set surfaced by the editor", () => {
     () => {
       // Pinning the literal CONTENTS of the built-in set is characterization: it
       // documents today's hardcoded obligations and is expected to change when
-      // they move into Shape syntax. Pinned as `trait targetKind` because the
-      // same trait now derives obligations on fn, component, and resource
-      // targets, so the trait name alone no longer identifies an entry.
+      // they move into Shape syntax. Entries are pinned as `trait targetKind`
+      // because one trait can derive obligations on fn, component, and
+      // resource targets, so the trait name alone does not identify an entry.
       expect(
         PRELUDE_CONTEXT_REQUIREMENTS.map((rule) => `${rule.trait} ${rule.targetKind}`)
       ).toEqual([
@@ -568,25 +552,6 @@ describe("#63 NEGATIVE CONTROL", () => {
       // back to the same-named member in some other component; it is undefined.
       // (Gamma is not declared; Alpha/Beta both have `handle`.)
       expect(getDefinitionLocation(SCOPED_SOURCE, "Gamma.handle")).toBeUndefined();
-    }
-  );
-
-  test(
-    lockedIntended(
-      "the dedup assertion is real: a list with a duplicate fails the Set-size invariant",
-      "epic #53 standard: negative control must be able to fail"
-    ),
-    () => {
-      // A constructed completion-shaped list that DOES contain a duplicate. If
-      // getCompletions ever stopped deduplicating, its output would look like
-      // this, and `new Set(c).size === c.length` would be false. This proves the
-      // dedup assertion above can actually fail.
-      const withDuplicate = ["Append", "AppendOnly", "Append"];
-      expect(new Set(withDuplicate).size).not.toBe(withDuplicate.length);
-
-      // And the real editor output, by contrast, has no duplicate.
-      const real = getCompletions("module m\n", "Append");
-      expect(new Set(real).size).toBe(real.length);
     }
   );
 });

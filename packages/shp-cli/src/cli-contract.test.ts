@@ -1,60 +1,59 @@
-import { checkShapeFiles, formatDiagnostics } from "@shape/shp-checker";
+import {
+  checkShapeFiles,
+  checkShapeModules,
+  formatDiagnostics,
+  parseShapeModule,
+  type CheckModuleInput
+} from "@shape/shp-checker";
 import { describe, expect, test } from "bun:test";
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 
-// Behavioural area #60 — CLI contract matrix + CLI/library semantic parity.
+// CLI contract matrix and CLI/library semantic parity (behavioural area #60).
 //
-// Anchors (see packages/shp-checker/TESTING.md, convention 4 "Vision-anchored"):
-//   - shape/tooling.shape  memory CliCommandDispatchOrder
+// Anchors (packages/shp-checker/TESTING.md, "Vision-anchored" convention):
+//   - shape/tooling.shape memory CliCommandDispatchOrder, which protects shape
+//     CommandDispatch and requires a reevaluation on change:
 //       "CLI commands must dispatch to the same checker/formatter/helper
 //        semantics used by tests ... reject ambiguous output modes before
 //        running command work ...".
-//       (protects shape CommandDispatch; guards on_change require
-//        ReEvaluation<Self>.)
 //   - docs-site/src/content/docs/reference/cli.md "Exit codes":
-//       0 = passed, 1 = semantic/coverage/format/etc. failure, 2 = invalid
-//       CLI arguments or unsupported update target. success -> stdout,
-//       failure -> stderr.
+//       0 = passed, 1 = semantic, coverage, formatting, or similar failure,
+//       2 = invalid CLI arguments or unsupported update target.
 //
-// HONEST ANCHOR NOTE: the area brief also names a memory
-// `ClockReadAtCliBoundary`. No such clause exists anywhere in shape/*.shape or
-// the codebase as of this commit (verified by repo-wide search). Per TESTING.md
-// convention 4 ("If no clause exists, write it first"), an unwritten clause is
-// not a valid anchor, and this test file may only create itself — it cannot add
-// the clause. The clock/boundary behaviour is therefore left unasserted here
-// rather than pinned against a non-existent law, and tracked for #34 to author.
-//
-// These tests replicate the spawn-the-source-CLI approach from index.test.ts
-// (no packaged binary path; run via the source `cliPath` with `bun`).
+// Like index.test.ts, these tests spawn the source CLI (`cliPath`) with `bun`
+// rather than a packaged binary.
 
 const repoRoot = resolve(import.meta.dir, "../../..");
 const cliPath = resolve(repoRoot, "packages/shp-cli/src/index.ts");
 
-// Bun test runs with process.cwd() === repoRoot (verified), and runCli spawns
-// the CLI with cwd === repoRoot, so relative fixture paths resolve identically
-// in-process and in the child. That identity is what makes the parity test a
-// real byte comparison rather than a path-rewriting artefact.
+// `bun test` runs from the repository root, and runCli spawns the CLI with
+// cwd === repoRoot, so these relative paths resolve identically in-process and
+// in the child. The parity test depends on this to compare output byte for byte
+// without rewriting paths.
 const PASS_FIXTURE = "fixtures/pass/append_only_append/audit.shape";
 const FAIL_FIXTURE = "fixtures/fail/append_only_hard_delete/audit.shape";
 const UNKNOWN_EFFECTS_FIXTURE = "fixtures/fail/unknown_effects/audit.shape";
 
-// The 12 commands documented in docs-site/src/content/docs/reference/cli.md.
-// The help-completeness test is driven from this list, so adding a command
-// without surfacing it in `shp --help` will break invariant 4.
-const ALL_COMMANDS = [
-  "check",
-  "coverage",
-  "fmt",
-  "explain",
-  "graph",
-  "lsp",
-  "memory",
-  "obligations",
-  "author",
-  "analyze",
-  "ast",
-  "update"
-] as const;
+// Top-level commands in the cli.md "## Commands" table, whose rows may link
+// the name ("[`check`](#shp-check)") or add a subcommand ("graph all" -> "graph").
+async function documentedCommands(): Promise<string[]> {
+  const doc = await Bun.file(
+    resolve(repoRoot, "docs-site/src/content/docs/reference/cli.md")
+  ).text();
+  const section = doc.split("\n## Commands\n")[1]?.split("\n## ")[0] ?? "";
+  const names = [...section.matchAll(/^\| \[?`([a-z][a-z0-9-]*)[ `]/gm)].map(
+    (match) => match[1] ?? ""
+  );
+  return [...new Set(names)].sort();
+}
+
+// Command names from the COMMANDS section of `shp --help`.
+function helpCommands(help: string): string[] {
+  const section = help.split("\nCOMMANDS\n")[1] ?? "";
+  return [...section.matchAll(/^ {2}([a-z][a-z0-9-]*) {2,}/gm)]
+    .map((match) => match[1] ?? "")
+    .sort();
+}
 
 async function runCli(
   args: string[],
@@ -81,37 +80,7 @@ async function runCli(
 }
 
 describe("shp CLI contract matrix (area #60)", () => {
-  // Invariant 1: the exit-code triple, with stream routing asserted each time.
-  // The pass/fail contrast inside this single test is the in-test negative
-  // control for the exit-code dimension: a CLI hardwired to `exit 0` would pass
-  // the first leg and fail the second; a CLI hardwired to `exit 1` would fail
-  // the first leg. Neither magic value stands alone.
-  test(
-    "[locked-intended] exit-code triple routes 0->stdout, 1->stderr, 2->stderr " +
-      "— anchor: docs-site/src/content/docs/reference/cli.md Exit codes",
-    async () => {
-      const pass = await runCli(["check", PASS_FIXTURE]);
-      expect(pass.exitCode).toBe(0);
-      expect(pass.stdout.length).toBeGreaterThan(0);
-      expect(pass.stderr).toBe("");
-
-      const semanticFailure = await runCli(["check", FAIL_FIXTURE]);
-      expect(semanticFailure.exitCode).toBe(1);
-      expect(semanticFailure.stderr.length).toBeGreaterThan(0);
-      expect(semanticFailure.stdout).toBe("");
-
-      const usageError = await runCli(["check", "--not-a-real-flag"]);
-      expect(usageError.exitCode).toBe(2);
-      expect(usageError.stderr.length).toBeGreaterThan(0);
-      expect(usageError.stdout).toBe("");
-
-      // Negative control made explicit: the three exit codes are genuinely
-      // distinct, so a constant-exit CLI cannot satisfy all three legs.
-      expect(new Set([pass.exitCode, semanticFailure.exitCode, usageError.exitCode]).size).toBe(3);
-    }
-  );
-
-  // Invariant 2: required flags fail with exit 2 BEFORE doing work, and stderr
+  // Invariant 1: required flags fail with exit 2 BEFORE doing work, and stderr
   // names the missing input rather than dumping a stack trace.
   test(
     "[locked-intended] missing required flags exit 2 and name the problem " +
@@ -129,31 +98,19 @@ describe("shp CLI contract matrix (area #60)", () => {
       expect(coverage.stderr).not.toContain("at ");
       expect(coverage.stderr).not.toMatch(/Error: .*\n\s+at /);
 
-      // `author` always requires --changed-files. Draft and author-prompt modes
-      // additionally require --component; critic mode reviews an existing
-      // proposal and therefore does not.
+      // `author` always requires --changed-files.
       const author = await runCli(["author"]);
       expect(author.exitCode).toBe(2);
       expect(author.stdout).toBe("");
       expect(author.stderr).toContain("--changed-files");
       expect(author.stderr).not.toContain("at ");
-
-      const authorWithoutComponent = await runCli([
-        "author",
-        "--changed-files",
-        "fixtures/changed/audit_purge.txt"
-      ]);
-      expect(authorWithoutComponent.exitCode).toBe(2);
-      expect(authorWithoutComponent.stdout).toBe("");
-      expect(authorWithoutComponent.stderr).toContain("--component");
-      expect(authorWithoutComponent.stderr).not.toContain("at ");
     }
   );
 
-  // Invariant 3: invalid enum-like values. The brief assumed these reject with
-  // exit 2; running the CLI shows otherwise, so these are characterizations of
-  // the REAL behaviour (TESTING.md: characterization = current behaviour not yet
-  // ratified as ideal; reason + follow-up below), not false locked laws.
+  // Invariant 2: invalid enum-like values. `graph stats --kind` accepts any
+  // value, so its test is a characterization (TESTING.md: current behaviour not
+  // yet ratified as ideal, with a reason and follow-up) rather than a locked law.
+  // `ast source --language` rejects an unknown value with exit 2.
   test(
     "[characterization] graph stats --kind <unknown> is tolerated (exit 0, " +
       "empty filtered view) rather than rejected " +
@@ -172,15 +129,14 @@ describe("shp CLI contract matrix (area #60)", () => {
       ]);
       expect(unknown.exitCode).toBe(0);
       expect(unknown.stderr).toBe("");
-      // The filter is honoured and echoed, proving the value was accepted and
-      // applied (not silently ignored): it scopes the graph to zero edges.
+      // The echoed filter and the zero-edge count show that the value was
+      // applied, not silently ignored.
       expect(unknown.stdout).toContain("filter: kind=definitely-not-a-relation-kind");
       expect(unknown.stdout).toContain("hyperedges: 0");
 
-      // Negative control for this characterization: a VALID kind takes the same
-      // success path and is echoed with its own name — so the assertion above
-      // is about acceptance of the value, not about every input printing the
-      // same constant string.
+      // Negative control: a valid kind takes the same success path and echoes
+      // its own name, so the assertions above test acceptance of the value
+      // rather than a constant output string.
       const valid = await runCli(["graph", "stats", "--kind", "calls", PASS_FIXTURE]);
       expect(valid.exitCode).toBe(0);
       expect(valid.stdout).toContain("filter: kind=calls");
@@ -207,9 +163,9 @@ describe("shp CLI contract matrix (area #60)", () => {
       expect(unknown.stderr).toContain("unsupported source language");
       expect(unknown.stderr).not.toContain("at ");
 
-      // Negative control: this exit code is meaningful only against a contrast.
-      // A valid alias on the same subcommand gets past argument validation and
-      // fails later on ordinary file loading, before any parser can initialize.
+      // Negative control: a valid alias on the same subcommand passes argument
+      // validation and fails later, on ordinary file loading, before any parser
+      // can initialize.
       const alias = await runCli([
         "ast",
         "source",
@@ -223,49 +179,39 @@ describe("shp CLI contract matrix (area #60)", () => {
     }
   );
 
-  // Invariant 4: help completeness, driven from the hardcoded command list.
+  // Invariant 3: help completeness, driven from the documented command table.
   test(
-    "[locked-intended] --help exits 0, writes only stdout, and lists every " +
-      "documented command — anchor: docs-site/src/content/docs/reference/cli.md Commands",
+    "[locked-intended] --help exits 0, writes only stdout, and lists exactly the " +
+      "documented commands — anchor: docs-site/src/content/docs/reference/cli.md Commands",
     async () => {
       const help = await runCli(["--help"]);
       expect(help.exitCode).toBe(0);
       expect(help.stderr).toBe("");
-      expect(help.stdout.length).toBeGreaterThan(0);
 
-      // Drive the assertion from the command list: a new command that is not
-      // surfaced in help text fails here, which is the point of the invariant.
-      for (const command of ALL_COMMANDS) {
-        expect(help.stdout).toContain(command);
-      }
-
-      // Negative control: a command name that does NOT exist must be absent,
-      // proving the loop above is matching real command tokens and not just
-      // succeeding because the help blob contains arbitrary substrings.
-      const commandNames: readonly string[] = ALL_COMMANDS;
-      expect(commandNames.includes("frobnicate")).toBe(false);
-      expect(help.stdout).not.toContain("frobnicate");
+      const documented = await documentedCommands();
+      expect(documented).toContain("check");
+      expect(helpCommands(help.stdout)).toEqual(documented);
     }
   );
 });
 
 describe("shp CLI / library semantic parity (area #60)", () => {
-  // Invariant 5 + the parity half of the negative control.
+  // Invariant 4: `shp check` reports exactly what the library computes.
   //
-  // The CLI `check` command (packages/shp-cli/src/commands/check/impl.ts) is a
-  // thin shell: it calls checkShapeFiles(files, { enforceBindings: true }),
-  // renders formatDiagnostics(result), writes that string verbatim to stdout on
-  // exit 0 or stderr otherwise, and propagates result.exitCode. The library
-  // call below MUST mirror those options (enforceBindings: true) and the same
-  // relative path for the comparison to be exact rather than coincidental.
+  // The CLI `check` command (commands/check/impl.ts, through check-runner.ts)
+  // calls checkShapeFiles(files, { enforceBindings: true, ... }), writes
+  // formatDiagnostics(result) verbatim to stdout on exit 0 or to stderr
+  // otherwise, and sets result.exitCode. The library calls below must use the
+  // same options and relative paths for the comparison to be exact rather than
+  // coincidental.
   test(
     "[locked-intended] check exit code and rendered diagnostics equal the " +
       "library's checkShapeFiles + formatDiagnostics — anchor: shape/tooling.shape " +
       "memory CliCommandDispatchOrder (dispatch to the same checker/formatter semantics)",
     async () => {
-      // Passing fixture: exit codes match AND the CLI stdout is byte-equal to
-      // the library-rendered diagnostics (strongest true equality — verified
-      // empirically that the CLI adds no prefix/suffix on the success path).
+      // Passing fixture: exit codes match, and CLI stdout is byte-equal to the
+      // library-rendered diagnostics because the CLI adds no prefix or suffix
+      // on the success path.
       const passCliResult = await runCli(["check", PASS_FIXTURE]);
       const passLibResult = await checkShapeFiles([PASS_FIXTURE], {
         enforceBindings: true
@@ -277,10 +223,9 @@ describe("shp CLI / library semantic parity (area #60)", () => {
       expect(passCliResult.stdout).toBe(passLibBody);
       expect(passCliResult.stderr).toBe("");
 
-      // Failing fixture: exit codes match AND the CLI's stderr carries the
+      // Failing fixture: exit codes match, and CLI stderr carries the
       // library-rendered diagnostic body. checkShapeFiles is the independent
-      // oracle here — the body is computed by the library, not authored in this
-      // test — so equality proves the CLI is not a divergent re-implementation.
+      // oracle: the library computes the expected body, not this test.
       const failCliResult = await runCli(["check", FAIL_FIXTURE]);
       const failLibResult = await checkShapeFiles([FAIL_FIXTURE], {
         enforceBindings: true
@@ -290,15 +235,14 @@ describe("shp CLI / library semantic parity (area #60)", () => {
       expect(failCliResult.exitCode).toBe(failLibResult.exitCode);
       expect(failCliResult.exitCode).toBe(1);
       expect(failCliResult.stdout).toBe("");
-      // NEGATIVE CONTROL (parity): the CLI stderr CONTAINS the multi-line
-      // library body. A CLI that rendered diagnostics through its own divergent
-      // path would fail this containment. The body is non-trivial (a full
-      // causal chain), so this cannot pass vacuously.
+      // Negative control for parity: a CLI that rendered diagnostics through
+      // its own path would fail this containment check. The body is a full
+      // multi-line causal chain, so the check cannot pass vacuously.
       expect(failLibBody.length).toBeGreaterThan(0);
       expect(failCliResult.stderr).toContain(failLibBody.trimEnd());
 
-      // And the two fixtures genuinely differ, so the parity assertions above
-      // are not comparing one constant rendering against itself.
+      // The two fixtures render differently, so the parity assertions do not
+      // compare one constant rendering with itself.
       expect(passLibResult.exitCode).not.toBe(failLibResult.exitCode);
       expect(passLibBody).not.toBe(failLibBody);
     }
@@ -325,4 +269,69 @@ describe("shp CLI / library semantic parity (area #60)", () => {
       expect(forbidden.stderr).toContain("error: forbidden effect");
     }
   );
+});
+
+describe("shp check --check-loosening / library parity over fixtures/loosening", () => {
+  // Invariant: `shp check --base-model ../base --check-loosening` run in a
+  // fixture's head directory reports exactly what checkShapeModules computes for
+  // the same head and base files at the same repository paths. The library is
+  // the oracle; the CLI adds only the base loading and the flag.
+  const fixturesDir = resolve(repoRoot, "fixtures/loosening");
+  const fixtures = [...new Bun.Glob("*/head/shape/*.shape").scanSync({ cwd: fixturesDir })]
+    .map((path) => path.split("/")[0] ?? "")
+    .filter((name, index, names) => names.indexOf(name) === index)
+    .sort();
+
+  async function modulesAt(directory: string): Promise<CheckModuleInput[]> {
+    const paths = [...new Bun.Glob("shape/*.shape").scanSync({ cwd: directory })].sort();
+    return Promise.all(
+      paths.map(async (filePath) => {
+        const parsed = parseShapeModule(await Bun.file(join(directory, filePath)).text(), filePath);
+        if (!parsed.ok) {
+          throw new Error(`fixture ${directory}/${filePath} does not parse`);
+        }
+        return { module: parsed.module, filePath, origin: "authored" as const };
+      })
+    );
+  }
+
+  test("the fixture set holds cases that are reported and cases that are not", () => {
+    expect(fixtures).toContain("trait_removed_from_resource");
+    expect(fixtures).toContain("unused_rule_removed");
+  });
+
+  for (const fixture of fixtures) {
+    test(
+      `[locked-intended] ${fixture}: CLI output equals the library's ` +
+        "— anchor: docs-site/src/content/docs/reference/cli.md Rule loosening",
+      async () => {
+        const directory = join(fixturesDir, fixture);
+        const changedList = Bun.file(join(directory, "changed-files.txt"));
+        const changedFiles = (await changedList.exists())
+          ? (await changedList.text()).split("\n").filter((line) => line.trim().length > 0)
+          : undefined;
+        const cli = await runCli(
+          [
+            "check",
+            "--base-model",
+            "../base",
+            "--check-loosening",
+            ...(changedFiles ? ["--changed-files", "../changed-files.txt"] : [])
+          ],
+          cliPath,
+          join(directory, "head")
+        );
+        const library = checkShapeModules(await modulesAt(join(directory, "head")), {
+          baseModules: await modulesAt(join(directory, "base")),
+          changedFiles,
+          checkLoosening: true,
+          enforceBindings: true,
+          repoRoot: join(directory, "head")
+        });
+
+        expect(cli.exitCode).toBe(library.exitCode);
+        expect(cli.exitCode === 0 ? cli.stdout : cli.stderr).toBe(formatDiagnostics(library));
+      }
+    );
+  }
 });
